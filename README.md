@@ -88,6 +88,10 @@ stateDiagram-v2
 
 ## 🧵 Wireframes
 
+(Screenshots taken from BeardBear's playthrough of the 1991 game.
+
+Link: https://www.youtube.com/watch?v=FbfZ6iDPQVc&t=170s)
+
 ![Title screen](./docs/wireframes/title_screen.png)
 
 The title screen will be very similar to the one in the OG game. Additionally, there will be two menu options right below the game title : Start and Instructions. `w` and `s` will change the selected option, and `Enter` will confirm it.
@@ -104,7 +108,7 @@ Sonic stands on a flat platform with room to dodge and jump. Eggman flies above 
 
 ### 🖼️ Images
 
-The appropriate sprite sheets provided by this EXTREMELY conveniant site: https://www.spriters-resource.com/sega_genesis/sonicth1/
+The appropriate free sprite sheets provided by this EXTREMELY convenient site: https://www.spriters-resource.com/sega_genesis/sonicth1/
 
 ### ✏️ Fonts
 

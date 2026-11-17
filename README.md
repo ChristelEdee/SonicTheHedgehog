@@ -1,7 +1,7 @@
 # Final Project
 
-- [ ] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
-- [ ] Replace the sample proposal below with the one for your game idea.
+- [x] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
+- [x] Replace the sample proposal below with the one for your game idea.
 - [ ] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
 - [ ] Place any assets in `assets/` and add them to `src/assets.js`.
 - [ ] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
@@ -24,37 +24,36 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 
 ---
 
-# Sample Proposal - Breakout
-
-> [!note]
-> This is the proposal for the Breakout you built this semester, written as if it didn't exist yet. It's a solo contract. A duo or trio contract looks the same, just with more features and techniques.
+# Proposal - Sonic The Hedgehog
 
 ## ✒️ Pitch
 
-_Breakout_ is an arcade game. The player moves a paddle along the bottom of the screen with `a` and `d` and bounces a ball into a wall of bricks, pressing `Enter` to serve. Breaking bricks earns points and sometimes drops a power-up to catch. The player wins a level by breaking every brick and loses a heart each time the ball falls past the paddle. The best scores are saved.
+_Sonic The Hedgehog_ is a classic single-player 2D platformer created in 1991. For this project, the player controls Sonic with "a" and "d" to move and "Space" to jump, travelling through a simplied version of the infamous _Green Hill Zone_ level. Sonic collects rings, jumps across platforms, avoids spikes, and defeats robot enemies by jumping onto them. Rings protect Sonic from damage, but getting hit without any rings costs a life. At the end of the level, the player faces Eggman, the hedgehog's ultimate nemesis, in a flying machine and wins by bouncing onto it six times while avoiding his swinging wrecking ball. 
+
+Since this is a _simplified_ version, there will no implementation of loops and it will only contain two types of ennemies. Probably won't implement Sonic's spin dash either.
 
 ## 📜 Contract
 
-> [!note]
-> Build your contract with the [Contract Builder](http://game.singh.gg/docs/project/contract) and replace this section with the Markdown it gives you. It includes the link to your contract.
+[Open in the contract builder](https://game.singh.gg/docs/project/contract#c=nZdNb9xGDIb_CjFndZ1c95a4QT_QIkEToIciB65ESeOdD4GkdrMJ8t8LaiR7Pxy08s1eSRzOw5fvcL65A7H4nNz2deXUayC3db8wUYJffQjiKhcp7ojFbf9x9z17UQruc-UOvqHsts5VjvPRHn9zXim6reskusoljFSe52MidtufXlduyD6puO2ryh17YntBuL4TRSW5c5VrcqK_e0pu6z71BFNKFfgkymOtPiepoMNIQ8BTBQOOQuUHyAfiCjA1cPC1Zj5BiQrHzHsLUYex8akDOhCfQBmTeIsIPoH2BI3HjjFuXOUGZPUY3Na9T3TxqkD0Ij519pr6SKIYh7LPOjfzjoVCa399rx6h-CQvg_Lb2d4_2k-bB7kFdU4I6MsQ0CeI-UCRklbwMMbBp64C9qmTChqM2FHB1ecjaIaGWkKFd10XMV1DCKcJUZ2Tcg4CyLSsQs1aFJ3XFSgu92r12DGmuoeBGCzlkQkicUcN-KQZIvpUwdFrD3WO0atAToAKgVAUXr-CxrctMSWFBk9yude3U3AqWxyFmgp2o0LMoo_h7NEsmmAhj0T79XroV-qBknr1JHeUKPqbdnmXKJ6gR4E_s-bd2E3FvWfcRaurjLs6oAgJaG__97aLIRdhmxJ8xOXPZhYI9JiaYE1jDHwcwqSnM4A76vHg88jXGLP2MCcK9MWLFo7ak-eyeAMGyFqqGYfga9T1UtLT8GIpWdvc91Tvi0W0IR9hKIRyKW7rE4a56tXsG-2Ypi6bKE1EJ-YIv3_8OdewC7neF4R6GqihVpbd7k4QM5PhT5CThQ8EwR8mMVmFu5B3GGTTbPQK549zLVglR3pMTSAzLMXu8UCQ8nl6ayHPTfYE-i8zkTOZPIF_9Sz3jzn5evMgFdiXN_51n0OgWk1mkz2ZVzNhkaqZzpiUeAOfcG_vzNKUGlWJDX3w0Ss1kEY7qiC3wFTbeYC7QIvlMQnpRcRSph17asMJOsaktvZhDMk-9cHraQNvoPc62UkedU6wzqJl4ZYuC3W2FwsesjxtqxxEU7lK7tQs8TClbM20JL6-E26KVIwcdlnkv-oze74V6G0WecOU8KZKczw7UwSw5iwFJtrbxW4R5OhTZzs-MtVTtXYYwgY--i9wwOCb5SQyqLKcOb2Ps2ErxSEz8um6DrAjPdpYYt9dIp8TU9yTLOKYmtN2T_Mai49bxhe5QZNJwOhbedZSr3NY6eKBDhTuKlh64hLy9CsETM1kQkNAbTNHqUA0D2KnmGTDeMQQpIK6yE0WkV9AaDlH6PErciOzq08s5NGYJ-ZLRVAV6_218RCzjRK2kLdJccJ07jo0nTuZ55We3izn5AvHpS7jCrAfAp5-PBvZrEhsPj4E0sneCaY6mCcXJgZgbgP4ozStiUN7puLRAnmgJPCLzZrvD8SXnOZvzuBcx30SmrLvOuJlTl2tOVwzXt9jJL7tZuNST4-gzSHkoxRF2o7z2PVluDFGJj08Fa34tHDLY2qQPc3CsmNlUqd9ZpZTbOH2EHt2zQnXQsdCnUdai2fAcY1y7AbxvHQ-ME3ShQFaJvpKcjZQzx1UPaZZOCxXE7CMWTbwGMQrYGedxCRjpKs2KxzmZYp-svZ2lu0epv7eEw22_Ata6WH0ayfNtrVFrwZMO7sXwzEjkAF5HyzdxWIffWXg3Iy12fB0S8iTcZSohdO834Bio3Yzmn392PyfuY1YC5eApefWQpGBV0KxcUrlroI3y6T8vHufaWMx5eKhZeezGYxCIAN7JdnMNGyM9I1dd3lMabqt2QeP9rwseyMdu_zOMhH1IUzBh4A19Tk0xDZUKKYu0P_E9Pn7vw) · Fingerprint `5a312c`
 
-| Type      | Item                 | Pts     | Owner | Where                                | Done when                                                                                                                                                        | Partial                                                                       |
-| --------- | -------------------- | ------- | ----- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Core      | Global state machine | 10      |       | `src/states/`                        | Every transition in the game state diagram can be triggered in the game                                                                                          | One transition is missing                                                     |
-| Core      | Instructions         | 5       |       | `src/states/InstructionsState.js`    | The title screen opens a page showing the controls, the goal, and what each power-up does                                                                        | Controls only                                                                 |
-| Core      | Git usage            | 5       |       |                                      | One branch per feature merged into `main`, with commits on at least 10 different days                                                                            | Branches are used, but most commits are in the last week                      |
-| Core      | Inheritance          | 10      |       | `src/objects/PowerUp.js`             | `PowerUp` has 6 subclasses that share falling, the sprite, and collision, and each one overrides `activate()`                                                    | Only 2 subclasses                                                             |
-| Core      | Types & JSDoc        | 10      |       |                                      | The Checks workflow passes on the final commit, every function and class has a JSDoc block, and typedefs shared by more than one file live in `src/globals.d.ts` | The Checks workflow passes, but some functions or classes have no JSDoc block |
-| Feature   | Power-ups            | 10      | Alex  | `src/objects/powerUps.js`            | Breaking a brick sometimes drops a power-up. Catching it with the paddle triggers multi-ball, shooting, speed up, speed down, or through-ball                    | Power-ups drop and can be caught, but only multi-ball works                   |
-| Feature   | Locked brick         | 10      | Alex  | `src/objects/Brick.js`, `KeyPowerUp` | From level 2, a locked brick bounces the ball off. A key power-up drops while it's left, and catching the key lets the next hit break it                         | The locked brick blocks the ball, but no key drops                            |
-| Technique | Collision            | 10      |       | `lib/Collision.js`, `PlayState`      | The ball bounces off the paddle, the walls, and the side of each brick it hits                                                                                   | The ball always bounces vertically, even off a brick's side                   |
-| Technique | Goal structure       | 5       |       | `PlayState`                          | Breaking every brick wins the level and starts the next. Losing all 3 hearts ends the game                                                                       | Losing works, but there's only one level                                      |
-| Technique | Scoring / rewards    | 5       |       | `PlayState`, `src/objects/Brick.js`  | Each brick is worth more the higher its tier, and the score shows in the HUD                                                                                     | Every brick is worth the same                                                 |
-| Technique | Persistence, minimal | 5       |       | `src/scores.js`                      | The top 10 scores and names survive a page reload and show on the high score screen                                                                              | Scores are saved but names aren't                                             |
-| Technique | Pause                | 5       |       | `PlayState`                          | Pressing `p` freezes the ball, paddle, and power-ups and pauses the music, and pressing it again resumes                                                         | The ball freezes but power-ups keep falling                                   |
-| Technique | Juice                | 10      |       | `src/objects/Particle.js`            | Bricks burst into particles in their own colour, and the paddle flashes when it catches a power-up                                                               | Particles only                                                                |
-| Technique | Sprites              | 5       |       | `src/sprites.js`                     | The paddle, ball, bricks, hearts, and power-ups all come from the sprite sheet                                                                                   | One placeholder rectangle is left                                             |
-|           | **Total**            | **105** |       |                                      |                                                                                                                                                                  |                                                                               |
+**Team**: Christel · **Total**: 100 / 100
+
+| Type | Item | Pts | Owner | Where | Done when | Partial |
+| --- | --- | --- | --- | --- | --- | --- |
+| Core | Global state machine | 10 |  | `src/states/` | The title, instructions, gameplay, pause, game over, and victory states work, including every transition in the diagram. | One transition is missing. |
+| Core | Instructions | 5 |  | `src/states/InstructionsState.js` | The instructions explain movement, jumping, rings, damage, and how to defeat Eggman. | Only the controls are explained. |
+| Core | Git usage | 5 |  |  | One branch per feature merged into main, with commits on at least 10 different days. | Branches are used, but most commits are in the last week. |
+| Core | Inheritance | 10 |  | `src/entities/enemies/` | Enemy has Motobug and Crabmeat subclasses that share position, animation, and damage handling but implement different behaviours. | Both enemies exist, but their shared code is duplicated. |
+| Core | Types & JSDoc | 10 |  |  | The Checks workflow passes on the final commit, every function and class has a JSDoc block, and typedefs shared by more than one file live in src/globals.d.ts. | The Checks workflow passes, but some functions or classes have no JSDoc block. |
+| Feature | Rings and damage | 10 | Christel | `Sonic.js, Ring.js` | Collecting rings increases the counter. Taking damage scatters a limited number of recoverable rings, resets the counter, and briefly grants invulnerability. A hit without rings costs a life. | Collecting and losing rings work, but scattered rings cannot be recovered. |
+| Feature | Eggman boss | 10 | Christel | `Eggman.js, BossArena.js` | Eggman moves across the arena with a swinging wrecking ball. Six valid jumping hits defeat him, with temporary invulnerability between hits. | Eggman takes damage and can be defeated, but the wrecking ball does not work. |
+| Technique | Collision | 10 |  | `src/level/, Sonic.js` | Sonic lands on platforms, stops at solid walls, collects rings, takes damage from hazards, and defeats enemies with jumping attacks. | Terrain collision works, but some enemy or hazard collisions are missing. |
+| Technique | Goal structure | 5 |  | `PlayState.js` | The player completes one level by defeating Eggman. Losing all three lives opens Game Over. | Losing works, but defeating Eggman does not trigger victory. |
+| Technique | Camera / scrolling | 5 |  | `Camera.js` | The camera follows Sonic through the level, stays within level boundaries, and locks at the boss arena. | The camera follows Sonic but does not lock at the boss. |
+| Technique | Pause | 5 |  | `PauseState.js` | Pressing p freezes movement, enemies, the boss, and gameplay timers. Pressing it again resumes. | Sonic freezes, but other objects keep moving. |
+| Technique | Juice | 10 |  | `src/effects/` | Ring collection sparkles, defeated enemies produce an explosion effect, and Sonic flashes during temporary invulnerability. | Only one effect works. |
+| Technique | Sprites | 5 |  | `src/assets/, Animation.js` | Sonic, enemies, rings, terrain, and Eggman use sprites. Sonic has idle, running, and jumping animations. | Some objects still use placeholder rectangles. |
+
 
 ## 🤖 State Diagram
 
@@ -63,48 +62,49 @@ This contract doesn't include **Entity state machine**, so only the game states 
 ```mermaid
 stateDiagram-v2
     [*] --> Title
-    Title --> PaddleSelect: Enter on Start
-    Title --> HighScores: Enter on High Scores
-    Title --> Instructions: Enter on Instructions
+    Title --> Instructions: Select Instructions
     Instructions --> Title: Escape
-    HighScores --> Title: Escape
-    PaddleSelect --> Title: Escape
-    PaddleSelect --> Serve: Enter
-    Serve --> Play: Enter
-    Play --> Serve: ball falls, hearts left
-    Play --> GameOver: ball falls, no hearts left
-    Play --> Victory: every brick broken
-    Victory --> Serve: Enter for the next level
-    GameOver --> EnterHighScore: score is in the top 10
-    GameOver --> Title: Enter, score isn't in the top 10
-    EnterHighScore --> HighScores: Enter
+    Title --> Play: Select Start
+    Play --> Pause: P
+    Pause --> Play: P
+    Pause --> Title: Select Quit
+    Play --> Play: Lose a life, lives remain
+    Play --> GameOver: Lose final life
+    Play --> Victory: Defeat Eggman
+    GameOver --> Play: Select Retry
+    GameOver --> Title: Select Title
+    Victory --> Title: Enter
 ```
 
 ## 🗺️ Types Table
 
-| Thing with types | Base class | Subclasses                                                                                                      | What the base class shares                        |
-| ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Power-up         | `PowerUp`  | `MultiBallPowerUp`, `KeyPowerUp`, `ShootingPowerUp`, `SpeedUpPowerUp`, `SpeedDownPowerUp`, `ThroughBallPowerUp` | Position, sprite, falling, collision, `collect()` |
-| Brick            | —          | — (tier, colour, and being locked are just data)                                                                | —                                                 |
+| Thing with types | Base class | Subclasses | What the base class shares |
+| ---------------- | ---------- | ---------- | -------------------------- |
+| Regular enemy | `Enemy` | `Motobug`, `Crabmeat` | Position, velocity, sprite animation, collision bounds, damage handling, and defeat effects |
+| Terrain | — | — | Solid blocks, platforms, and spikes are distinguished by tile data | — |
+| Eggman | — | — | Aseparate boss class handles movement, health, the wrecking ball, and temporary invulnerability | — |
+
+`Motobug` patrols a section of ground. `Crabmeat` stays in place and periodically fires projectiles.
 
 ## 🧵 Wireframes
 
-> [!note]
-> These are screenshots because Breakout already exists. **Yours won't look like this**: your game doesn't exist yet, so a rough sketch on paper or in [Excalidraw](https://excalidraw.com/) is exactly what I expect. Boxes and labels are fine.
+![Title screen](./docs/wireframes/title_screen.png)
 
-![Title screen](./docs/wireframes/title.png)
-
-The title screen spells the name out in bricks, so the player sees the game's main object before they start. `w` and `s` move between the options, and `Enter` picks one.
+The title screen will be very similar to the one in the OG game. Additionally, there will be two menu options right below the game title : Start and Instructions. `w` and `s` will change the selected option, and `Enter` will confirm it.
 
 ![Gameplay](./docs/wireframes/play.png)
 
-The level and score sit in the top corners, with the hearts next to the score, so the middle of the screen stays clear for the ball and the falling power-ups.
+Just like in the original game, the score, timer, and ring counter appear in the upper-left corner. The remaining lives will be on the bottom-left corner. Sonic moves through grassy platforms, rings, enemies, and spikes, with the camera following him horizontally. A checkpoint will appear shortly before the boss arena.
+
+![Boss](./docs/wireframes/boss_arena.png)
+
+Sonic stands on a flat platform with room to dodge and jump. Eggman flies above the platform with a swinging wrecking ball underneath his machine. The arena fits on one screen, and the camera stays fixed during the fight.
 
 ## 🎨 Assets
 
 ### 🖼️ Images
 
-- The sprite sheet, hearts, and arrows come from [CS50's Breakout](https://github.com/games50/breakout) by Colton Ogden.
+The appropriate sprite sheets provided by this EXTREMELY conveniant site: https://www.spriters-resource.com/sega_genesis/sonicth1/
 
 ### ✏️ Fonts
 
@@ -112,11 +112,13 @@ The level and score sit in the top corners, with the hearts next to the score, s
 
 ### 🔊 Sounds
 
-- The sound effects and music come from [CS50's Breakout](https://github.com/games50/breakout) by Colton Ogden.
+- Sound effects for jumping, collecting rings, taking damage, defeating enemies, and hitting Eggman.
+- Background music for the level and boss encounter.
+- Sources and creator credits will be added once selected.
 
 ## 📦 Code Packages
 
-None. Everything outside `lib/` is our own code.
+No additional packages are planned at this stage. Any packages used beyond the provided course library will be listed here.
 
 ---
 

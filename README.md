@@ -45,14 +45,14 @@ Since this is a _simplified_ version, there will no implementation of loops and 
 | Core | Git usage | 5 |  |  | One branch per feature merged into main, with commits on at least 10 different days. | Branches are used, but most commits are in the last week. |
 | Core | Inheritance | 10 |  | `src/entities/enemies/` | Enemy has Motobug and Crabmeat subclasses that share position, animation, and damage handling but implement different behaviours. | Both enemies exist, but their shared code is duplicated. |
 | Core | Types & JSDoc | 10 |  |  | The Checks workflow passes on the final commit, every function and class has a JSDoc block, and typedefs shared by more than one file live in src/globals.d.ts. | The Checks workflow passes, but some functions or classes have no JSDoc block. |
-| Feature | Rings and damage | 10 | Christel | `Sonic.js, Ring.js` | Collecting rings increases the counter. Taking damage scatters a limited number of recoverable rings, resets the counter, and briefly grants invulnerability. A hit without rings costs a life. | Collecting and losing rings work, but scattered rings cannot be recovered. |
-| Feature | Eggman boss | 10 | Christel | `Eggman.js, BossArena.js` | Eggman moves across the arena with a swinging wrecking ball. Six valid jumping hits defeat him, with temporary invulnerability between hits. | Eggman takes damage and can be defeated, but the wrecking ball does not work. |
-| Technique | Collision | 10 |  | `src/level/, Sonic.js` | Sonic lands on platforms, stops at solid walls, collects rings, takes damage from hazards, and defeats enemies with jumping attacks. | Terrain collision works, but some enemy or hazard collisions are missing. |
-| Technique | Goal structure | 5 |  | `PlayState.js` | The player completes one level by defeating Eggman. Losing all three lives opens Game Over. | Losing works, but defeating Eggman does not trigger victory. |
-| Technique | Camera / scrolling | 5 |  | `Camera.js` | The camera follows Sonic through the level, stays within level boundaries, and locks at the boss arena. | The camera follows Sonic but does not lock at the boss. |
-| Technique | Pause | 5 |  | `PauseState.js` | Pressing p freezes movement, enemies, the boss, and gameplay timers. Pressing it again resumes. | Sonic freezes, but other objects keep moving. |
+| Feature | Rings and damage | 10 | Christel | `src/entities/Sonic.js, src/objects/Ring.js` | Collecting rings increases the counter. Taking damage scatters a limited number of recoverable rings, resets the counter, and briefly grants invulnerability. A hit without rings costs a life. | Collecting and losing rings work, but scattered rings cannot be recovered. |
+| Feature | Eggman boss | 10 | Christel | `src/enemies/Eggman.js, src/levels/BossArena.js` | Eggman moves across the arena with a swinging wrecking ball. Six valid jumping hits defeat him, with temporary invulnerability between hits. | Eggman takes damage and can be defeated, but the wrecking ball does not work. |
+| Technique | Collision | 10 |  | `lib/Collision, src/entities/Sonic.js, src/levels` | Sonic lands on platforms, stops at solid walls, collects rings, takes damage from hazards, and defeats enemies with jumping attacks. | Terrain collision works, but some enemy or hazard collisions are missing. |
+| Technique | Goal structure | 5 |  | `src/states/PlayState.js` | The player completes one level by defeating Eggman. Losing all three lives opens Game Over. | Losing works, but defeating Eggman does not trigger victory. |
+| Technique | Camera / scrolling | 5 |  | `src/services/Camera.js` | The camera follows Sonic through the level, stays within level boundaries, and locks at the boss arena. | The camera follows Sonic but does not lock at the boss. |
+| Technique | Pause | 5 |  | `src/states/PauseState.js` | Pressing p freezes movement, enemies, the boss, and gameplay timers. Pressing it again resumes. | Sonic freezes, but other objects keep moving. |
 | Technique | Juice | 10 |  | `src/effects/` | Ring collection sparkles, defeated enemies produce an explosion effect, and Sonic flashes during temporary invulnerability. | Only one effect works. |
-| Technique | Sprites | 5 |  | `src/assets/, Animation.js` | Sonic, enemies, rings, terrain, and Eggman use sprites. Sonic has idle, running, and jumping animations. | Some objects still use placeholder rectangles. |
+| Technique | Sprites | 5 |  | `src/assets/, lib/Animation.js` | Sonic, enemies, rings, terrain, and Eggman use sprites. Sonic has idle, running, and jumping animations. | Some objects still use placeholder rectangles. |
 
 
 ## 🤖 State Diagram
@@ -81,8 +81,8 @@ stateDiagram-v2
 | Thing with types | Base class | Subclasses | What the base class shares |
 | ---------------- | ---------- | ---------- | -------------------------- |
 | Regular enemy | `Enemy` | `Motobug`, `Crabmeat` | Position, velocity, sprite animation, collision bounds, damage handling, and defeat effects |
-| Terrain | — | — | Solid blocks, platforms, and spikes are distinguished by tile data | — |
-| Eggman | — | — | Aseparate boss class handles movement, health, the wrecking ball, and temporary invulnerability | — |
+| Terrain | — | — | Solid blocks, platforms, and spikes are distinguished by tile data |
+| Eggman | — | — | Aseparate boss class handles movement, health, the wrecking ball, and temporary invulnerability | 
 
 `Motobug` patrols a section of ground. `Crabmeat` stays in place and periodically fires projectiles.
 
@@ -116,9 +116,16 @@ The appropriate free sprite sheets provided by this EXTREMELY convenient site: h
 
 ### 🔊 Sounds
 
-- Sound effects for jumping, collecting rings, taking damage, defeating enemies, and hitting Eggman.
-- Background music for the level and boss encounter.
-- Sources and creator credits will be added once selected.
+- Sound effects for jumping, collecting rings, taking damage, etc. will be taken from Yawackhary's Sonic The Hedgehog 1 SFX folder -> https://sounds.spriters-resource.com/sega_genesis/sonicth1/asset/393819/
+  
+- Background music for the title screen, level, and boss encounter will be downloaded straight from Youtube.
+
+  *Title Screen Theme*: https://youtu.be/NR9v2nRVtd0?si=bsIO6J9cDy8MB2Tr
+  
+  *Green Hill Zone Theme*: https://youtu.be/G-i8HYi1QH0?si=fgvRnuNHGy32qyrN
+
+  *Eggman Theme*: https://youtu.be/AMlM0-E5CjA?si=3fcrdBeyayLV578Z
+
 
 ## 📦 Code Packages
 

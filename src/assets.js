@@ -28,7 +28,7 @@ export const fontDefinitions = [
  * @type {readonly ImageDefinition[]}
  */
 export const imageDefinitions = [
-	//----Characters, Entities, and  Objects Spritesheets---------
+	//----Characters, Entities, Objects, and Title Screen Spritesheets---------
 	{
 		name: CharacterName.Sonic,
 		path: "./assets/images/Entities/sonic.png",
@@ -59,9 +59,16 @@ export const imageDefinitions = [
 
 	{
 		name: SpriteSheetsName.Objects2,
-		path: "./assets/images/objects/objetcs2.png",
+		path: "./assets/images/objects/objects2.png",
 		width: 814,
 		height: 1290,
+	},
+
+	{
+		name: SpriteSheetsName.TitleScreen,
+		path: "./assets/images/Title/title-screen-sprites_bg_removed.png",
+		width: 1072,
+		height: 3413,
 	},
 
 	//----------- TILES ------------------

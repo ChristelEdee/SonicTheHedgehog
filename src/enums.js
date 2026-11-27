@@ -15,6 +15,7 @@ export const SpriteSheetsName = {
 	Objects1: "objects1",
 	Objects2: "objects2",
 	Badniks: "badniks",
+	TitleScreen: "title-screen",
 };
 
 export const TileName = {

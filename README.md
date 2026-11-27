@@ -2,9 +2,9 @@
 
 - [x] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
 - [x] Replace the sample proposal below with the one for your game idea.
-- [ ] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
-- [ ] Place any assets in `assets/` and add them to `src/assets.js`.
-- [ ] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
+- [x] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
+- [x] Place any assets in `assets/` and add them to `src/assets.js`.
+- [x] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
 - [ ] Build one feature per branch, constantly referring to your contract to keep yourself on track.
 - [ ] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
 - [ ] Push the `slice` tag before class on December 8.
@@ -98,7 +98,7 @@ The title screen will be very similar to the one in the OG game. Additionally, t
 
 ![Gameplay](./docs/wireframes/play.png)
 
-Just like in the original game, the score, timer, and ring counter appear in the upper-left corner. The remaining lives will be on the bottom-left corner. Sonic moves through grassy platforms, rings, enemies, and spikes, with the camera following him horizontally. A checkpoint will appear shortly before the boss arena.
+Just like in the original game, the score, timer, and ring counter appear in the upper-left corner. The remaining lives will be on the bottom-left corner. Sonic moves through grassy platforms, rings, enemies, and spikes, with the camera following him horizontally.
 
 ![Boss](./docs/wireframes/boss_arena.png)
 

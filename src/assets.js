@@ -51,13 +51,6 @@ export const imageDefinitions = [
 	},
 
 	{
-		name: SpriteSheetsName.Objects1,
-		path: "./assets/images/objects/objects-transparent.png",
-		width: 255,
-		height: 152,
-	},
-
-	{
 		name: SpriteSheetsName.Objects2,
 		path: "./assets/images/objects/objects2.png",
 		width: 814,

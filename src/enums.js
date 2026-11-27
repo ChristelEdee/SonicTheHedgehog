@@ -7,8 +7,56 @@ export const StateName = {
 	GameOver: "game-over",
 };
 
-export const FontName = {};
+export const FontName = {
+	Joystix: "Joystix",
+};
 
-export const ImageName = {};
+export const SpriteSheetsName = {
+	Objects1: "objects1",
+	Objects2: "objects2",
+	Badniks: "badniks",
+};
 
-export const SoundName = {};
+export const TileName = {
+	TwoHops: "two-hops",
+	Background1: "background1",
+	Background2: "background2",
+	Background3: "background3",
+	Bridge: "bridge",
+	BumpyStraightNoTrees: "bumpy-straight-no-trees",
+	BumpyStraight: "bumpy-straight",
+	EdgeLeft: "edge-left",
+	EdgeRight: "edge-right",
+	HopWithBackground: "hop-with-background",
+	Hop: "hop",
+	Mountain: "mountain",
+	SlopeDown: "slope-down",
+	SlopeUp: "slope-up",
+	StraightNoTrees: "straight-no-trees",
+	DownHill: "down-hill",
+	UpHill: "up-hill",
+};
+
+export const SoundName = {
+	Ring: "ring",
+	RingLoss: "ring-loss",
+	Death: "death",
+	SpikeDeath: "spike-death",
+	BadnikDeath: "badnik-death",
+	EggmanHit: "eggman-hit",
+	Powerup: "powerup",
+	Sign: "sign",
+};
+
+export const MusicName = {
+	TitleScreen: "title-screen",
+	GreenHillZone: "green-hill-zone",
+	Robotnik: "robotnik",
+	ZoneClear: "zone-clear",
+	Victory: "victory",
+};
+
+export const CharacterName = {
+	Sonic: "Sonic",
+	Eggman: "Eggman",
+};

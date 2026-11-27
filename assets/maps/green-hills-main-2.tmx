@@ -1,55 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="460" height="50" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="1">
  <tileset firstgid="1" name="straight1" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/1.png" width="256" height="256"/>
+  <image source="../images/tilesets/bumpy-straight.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="257" name="slightly-up" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/7.png" width="256" height="256"/>
+  <image source="../images/tilesets/slope-up.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="513" name="slightly-down" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/2.png" width="256" height="256"/>
+  <image source="../images/tilesets/down-hill.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="769" name="mountain" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/3.png" width="256" height="256"/>
+  <image source="../images/tilesets/mountain.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="1025" name="little-jumps" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/8.png" width="256" height="256"/>
+  <image source="../images/tilesets/2-hops.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="1281" name="edge-left" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/56.png" width="256" height="256"/>
+  <image source="../images/tilesets/edge-right.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="1537" name="one-hop" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/9.png" width="256" height="256"/>
+  <image source="../images/tilesets/hop-with-background.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="1793" name="mountain-edge" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/55.png" width="256" height="256"/>
+  <image source="../images/tilesets/edge-left.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="2049" name="straight-no-trees" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/59.png" width="256" height="256"/>
+  <image source="../images/tilesets/bumpy-straight-no-trees.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="2305" name="down" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/11.png" width="256" height="256"/>
+  <image source="../images/tilesets/slope-down.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="2561" name="slightly-up-grass" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/28.png" width="256" height="256"/>
+  <image source="../images/tilesets/up-hill.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="2817" name="bridge" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/51.png" width="256" height="256"/>
+  <image source="../images/tilesets/bridge.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="3073" name="little-hop-no-background" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/5.png" width="256" height="256"/>
+  <image source="../images/tilesets/hop.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="3329" name="end-straight" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/60.png" width="256" height="256"/>
+  <image source="../images/tilesets/straight-no-trees.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="3585" name="background1" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/61.png" width="256" height="256"/>
+  <image source="../images/tilesets/background1.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="3841" name="background2" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/62.png" width="256" height="256"/>
+  <image source="../images/tilesets/background2.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="4097" name="background3" tilewidth="16" tileheight="16" tilecount="256" columns="16">
-  <image source="../images/tilesets/63.png" width="256" height="256"/>
+  <image source="../images/tilesets/background3.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="4353" name="objects-transparent" tilewidth="16" tileheight="16" tilecount="135" columns="15">
   <image source="../images/objects/objects-transparent.png" width="255" height="152"/>

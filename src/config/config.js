@@ -1,6 +1,7 @@
-// The fixed logical resolution of the game. Pick it based on the size of your assets.
-export const CANVAS_WIDTH = 640;
-export const CANVAS_HEIGHT = 360;
+// Logical canvas units; Canvas scales these to fit the browser window.
+export const TILE_SIZE = 16;
+export const CANVAS_WIDTH = TILE_SIZE * 18;
+export const CANVAS_HEIGHT = TILE_SIZE * 14;
 
 // Set to true for pixel-art games so sprites stay crisp when the canvas scales.
 export const PIXEL_ART = true;

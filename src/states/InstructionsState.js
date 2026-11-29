@@ -1,6 +1,6 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config/config.js";
 import { StateName } from "@src/enums.js";
 
 /**

@@ -34,7 +34,7 @@ Since this is a _simplified_ version, there will no implementation of loops and 
 
 ## 📜 Contract
 
-[Open in the contract builder](https://game.singh.gg/docs/project/contract#c=nVdNj9tGDP0rhM6qN7n6lmyDtEWLBN0APRQ5UBIlzXo-BJKy4wT57wVnpF17vUHjvcnWiMN57_GR863aE4tLsdq-rit16qnaVu-ZKMJvznup6ipQaIil2v5b3Y7sRMlXn-tq7zpK1baq6orTwV5_q5xSqLbVIKGqq4iByvt0iMTV9pfXdTUlF1Wq7au6OozEtkC4vRFFJbmp6qpLkf4ZKVbb6tNIkFOqwUVRnlt1KUoNAwaaPB5rmHAWKn9A2hPXgLGDvWs18RFKVDgk3lmI1s-diwPQnvgIyhjFWURwEXQk6BwOjGFT1dWErA59ta0-RDpbKhCciIuDLVMXSBTDVM7Zpm45sZDv7el7_QCKi_IyUH4_Ofud_bW5l0ugThEC-jJ5dBFC2lOgqDXcz2FycaiBXRykhg4DDlTgGtMBNEFHPaHCu2EIGJ-C4I8ZojZF5eQFkGndhbproRicXgHF-VmNj4YxtiNMxGApz0wQiAfqwEVNENDFGg5OR2hTCE4FUgRU8ISi8PoVdK7viSkqdHiU87O-zcGpHHEW6mpoZoWQRB_C2atFNN5CHoh21-thvFIPFNWpI7mhSMFdlMu7SOEIIwr8lTQ185DJvWVsgvEqc9N6FCEBHe33aKeYUhG2KcEFXB-7RSAwYuy8FY1h4MLks55OAGxoxL1LMz-FMekIS6JAX5xowVFHclw278AAspLq5sm7FvV6KelxerGUrGxuR2p3xSJ6nw4wFYRSIbd3Ef3Cer34Rj_HXGUZpYxoxhzhj7tfUwuNT-2uQKjHiTrqZT1tc4SQmAz-CClaeE_g3T6LyRgefGrQy6bb6BM4f5xrgVVSoIfUBBLDSvaIe4KYTtO7FuSlyB6B_ttM5EQmj8C_-n_13qXo2s291PnIqbmnVuXGQl4Y223ynlo1_WXfMhNnwqJhc6M5KvEGPuHO1iyalRZViY0T74JT6iDO1sMg9cDUWqPAxtPqhUxCehax8Newo94fYWCManvvZx_tU-edHjfwBkan2WfSrEuCbRItG_d0zuDJWSy4T_J4rNKhMo8ld-rWeBhjsipbE7--RC7YKw4PTRL5OeKK2yyNYSXO05683LxNIm-YIl6Qt2xjPUgAW05SMEZbXewZQQ4uDgbEganNJDbo_Qbu3BfYo3fd2rkMa1l71OjCYvBKYUqMfHxKDzSkBxtj7LtzJpbEFHckq2ZyMRsotOyx-r5lfJYbdIkEjBRj7Voy2uSv8CvvmhvTjUuG-80J8MvzRVGdU5D_BY-xy5Y2edQ-cTAGNU1iPVGSgXxA76WGtmhU1so4g6jnFGDEr8idLD0iIyUPNp8ZWflCVWx3T22MmG0wsY2czZ0ZxFMPo9zFEi87Pa4sXfeFw9eQ8GXD10ePxx8PXTaEEluDmDxp7hsEmR8z-wKPYbGUDvxZit5UpCNTMX-BNFEUeG9D7Ic98TlkyzcnOD2N-6hIZTcMxOsAfLU48eq5nXjvWpKbWwzElx5gILX5FfTJ-3QQKJrUkdM8jGWEMsBMkngsGnJxBTHNsUN2tAjOmldWrX1m_lXM5LJVPrtnxm6FykKdRroWqwnnFyrKrizPS-ojU1Y3TNAz0VeSkwl-KbL6IeMCyXoXAkueZQMPQZwCDlZsTDIHelKJBZJlm6KrpKP1yNKQYUc02fYvqLb72V072vZ9ngLO8bCZYPUk8wqZkHfe0l09-sF6Jk7d3JqP52tJyt5SohaclvN6FJvtu9kc7sfd45nrj5V2CVhq8VpQZOIrQbH5Tc3136yj-fMGf6KN1beLzZaTLyYxC4FM7JRks6Bhc6vr7H7Nc4z5emgfPDj4uu2FdOy2vchE1Hmfg08eWxqT74htWFGMg6efhOnz9_8A) · Fingerprint `4f7172`
+[Open in the contract builder](https://game.singh.gg/docs/project/contract#c=nVdNj9tGDP0rhM6qN7n6lmyDtEWLBN0APRQ5UBIlzXo-BJKy4wT57wVnpF17vUHjvcmWxCHfe3ykvlV7YnEpVtvXdaVOPVXb6j0TRfjNeS9VXQUKDbFU23-r25GdKPnqc13tXUep2lZVXXE62O1vlVMK1bYaJFR1FTFQuZ8Okbja_vK6rqbkokq1fVVXh5HYHhBub0RRSW6quupSpH9GitW2-jQS5JRqcFGU51ZdilLDgIEmj8caJpyFyh-Q9sQ1YOxg71pNfIQSFQ6Jdxai9XPn4gC0Jz6CMkZxFhFcBB0JOocDY9hUdTUhq0NfbasPkc4eFQhOxMXBHlMXSBTDVOpsU7dULOR7u_peP4DiorwMlN9Par-zvzb3cgnUKUJAXyaPLkJIewoUtYb7OUwuDjWwi4PU0GHAgQpcYzqAJuioJ1R4NwwB41MQ_DFD1KaonLwAMq2nUHctFIPTK6A4r9X4aBhjO8JEDJbyzASBeKAOXNQEAV2s4eB0hDaF4FQgRUAFTygKr19B5_qemKJCh0c5r_VtDk6lxFmoq6GZFUISfQhntxbReAt5INpdr4fxSj1QVKeO5IYiBXfRLu8ihSOMKPBX0tTMQyb3lrEJxqvMTetRhAR0tN-jVTGlImxTggu4XnaLQGDE2HlrGsPAhclnPZ0A2NCIe5dmfgpj0hGWRIG-ONGCo47kuBzegQFkLdXNk3ct6vVS0uP0YilZ29yO1O6KRfQ-HWAqCKVCbu8i-oX1evGNfo65yzJKGdGMOcIfd7-mFhqf2l2BUI8TddTLWm1zhJCYDP4IKVp4T-DdPovJGB58atDLptvoEzh_nGuBVVKgh9QEEsNK9oh7gphO07sW5KXJHoH-20zkRCaPwL_6f_Xepejazb3UueTU3FOrcmMhL4ztNnlPrZr-sm-ZiTNh0bC50RyVeAOfcGfPLJqVFlWJjRPvglPqIM42wyD1wNTaoMDG0-qFTEJ6FrHw17Cj3h9hYIxqZ-9nH-1V550eN_AGRqfZZ9KsS4JtEi0H93TO4EktFtwneSyrTKjMY8mdujUexpisy9bEr2-RC_aKw0OTRH6OuOI2y2BYifO0Jy83b5PIG6aIF-Qtx9gMEsCWkxSM0Z4u9owgBxcHA-LA1GYSG_R-A3fuC-zRu26dXIa1rDNqdGExeKUwJUY-PqUHGtKDrTH23jkTS2KKO5JVM7mZDRRazlh93zI-yw26RAJGirF2LRlt8lf4lXfNjenG2Yq2uZebE-iX64u2Oich_wseY5dNbfKofeJgHGqaxKaiJIP5gN5LDW1Rqay9cQZSzynAiF-RO1mmRMZKHow-c7IyhqrY7p4aGTHbatKuZWUYT12M8hxLvJz0-GSZuy9cv4aEL1u_Pno8_njtsjWU2EbE5Enz5CDI_JjdF3gMi6V54M_S9qYjHZmK_QukiaLAe1tjP-yJzyFb3jnB6WncR00qu2EgXlfgq-WJV2_uxHvXktzcYiC-dAEDqc23oE_ep4NA0aSOnOZhLEuUAWaSxGPRkIsriGmOHbKjRXA2vrJq7TVzsGInl8Py2TMzditUFuo00rVYTTi_UFH20fK8pD4yZXXDBD0TfSU52eGXJqsfMi6QrF9DYMmzbOAhiFPAwZqNSeZATzqxQLIcU3SVdLQpWUYy7IgmO_4F3XY_u2uX277Pe8A5HrYVrJ5kXiET8s5buqtLP1jPxKmbW3Py_GGSsreUqAWnpV6PYtt9N5vD_Xh-PPMBZK1dApZevBYUmfhKUGyDU3P9N-ty_rzBn2hj9e1is6XyxSRmIZCJnZJsFjRsc3WdfWHzHGP-QLQXHhx8PfZCOva9vchE1Hmfg08eWxqT74htXVGMg6efhOnz9_8A) · Fingerprint `537407`
 
 **Team**: Christel · **Total**: 100 / 100
 
@@ -53,7 +53,6 @@ Since this is a _simplified_ version, there will no implementation of loops and 
 | Technique | Pause | 5 |  | `src/states/PauseState.js` | Pressing p freezes movement, enemies, the boss, and gameplay timers. Pressing it again resumes. | Sonic freezes, but other objects keep moving. |
 | Technique | Juice | 10 |  | `src/effects/` | Ring collection sparkles, defeated enemies produce an explosion effect, and Sonic flashes during temporary invulnerability. | Only one effect works. |
 | Technique | Sprites | 5 |  | `src/assets/, Animation.js` | Sonic, enemies, rings, terrain, and Eggman use sprites. Sonic has idle, running, and jumping animations. | Some objects still use placeholder rectangles. |
-
 
 ## 🤖 State Diagram
 
@@ -118,7 +117,7 @@ The appropriate free sprite sheets provided by this EXTREMELY convenient site: h
 
 - Sound effects for jumping, collecting rings, taking damage, etc. will be taken from Yawackhary's Sonic The Hedgehog 1 SFX folder -> https://sounds.spriters-resource.com/sega_genesis/sonicth1/asset/393819/
   
-- Background music for the title screen, level, and boss encounter will be downloaded straight from Youtube.
+- Background music for the title screen, level, etc. will be downloaded straight from Youtube.
 
   *Title Screen Theme*: https://youtu.be/NR9v2nRVtd0?si=bsIO6J9cDy8MB2Tr
   
@@ -126,6 +125,11 @@ The appropriate free sprite sheets provided by this EXTREMELY convenient site: h
 
   *Eggman Theme*: https://youtu.be/AMlM0-E5CjA?si=3fcrdBeyayLV578Z
 
+  *Zone Cleared Jingle*: https://youtu.be/EzZuBbpzwoc?si=mtIl8uo6FdGsJg7v
+
+  *Victory Theme (End of Game)*: https://youtu.be/vNmdp83I6ic?si=02hroaHIJgmV0uyX
+ 
+  *Game Over Theme*: https://youtu.be/l_Uo0VJihCU?si=s6dgx4lohrbX0Pyd
 
 ## 📦 Code Packages
 

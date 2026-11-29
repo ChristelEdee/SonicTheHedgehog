@@ -38,6 +38,7 @@ export const TileName = {
 };
 
 export const SoundName = {
+	Jump: "jump",
 	Ring: "ring",
 	RingLoss: "ring-loss",
 	Death: "death",
@@ -50,10 +51,12 @@ export const SoundName = {
 
 export const MusicName = {
 	TitleScreen: "title-screen",
+	InstructionsScreen: "instructions-screen",
 	GreenHillZone: "green-hill-zone",
 	Robotnik: "robotnik",
 	ZoneClear: "zone-clear",
 	Victory: "victory",
+	GameOver: "game-over",
 };
 
 export const CharacterName = {

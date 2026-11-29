@@ -120,6 +120,8 @@ The appropriate free sprite sheets provided by this EXTREMELY convenient site: h
 - Background music for the title screen, level, etc. will be downloaded straight from Youtube.
 
   *Title Screen Theme*: https://youtu.be/NR9v2nRVtd0?si=bsIO6J9cDy8MB2Tr
+
+  *Instructions Screen Song*: https://youtu.be/OPDqj-qz58E?si=0rXXbNLU8nHs7ZPc
   
   *Green Hill Zone Theme*: https://youtu.be/G-i8HYi1QH0?si=fgvRnuNHGy32qyrN
 

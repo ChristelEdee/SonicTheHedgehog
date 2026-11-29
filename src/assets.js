@@ -193,6 +193,13 @@ export const imageDefinitions = [
 export const soundDefinitions = [
 	//------------- SFX ------------------
 	{
+		name: SoundName.Jump,
+		path: "./assets/sounds/SFX/jump.wav",
+		size: 2,
+		volume: 0.5,
+	},
+
+	{
 		name: SoundName.Ring,
 		path: "./assets/sounds/SFX/ring.wav",
 		size: 2,
@@ -258,6 +265,14 @@ export const soundDefinitions = [
 	},
 
 	{
+		name: MusicName.InstructionsScreen,
+		path: "./assets/sounds/Music/InstructionScreen.mp3",
+		size: 1,
+		volume: 0.5,
+		loop: true,
+	},
+
+	{
 		name: MusicName.GreenHillZone,
 		path: "./assets/sounds/Music/GreenHillZone.mp3",
 		size: 1,
@@ -283,6 +298,14 @@ export const soundDefinitions = [
 	{
 		name: MusicName.Victory,
 		path: "./assets/sounds/Music/Victory.mp3",
+		size: 1,
+		volume: 0.5,
+		loop: true,
+	},
+
+	{
+		name: MusicName.GameOver,
+		path: "./assets/sounds/Music/GameOver.mp3",
 		size: 1,
 		volume: 0.5,
 		loop: true,

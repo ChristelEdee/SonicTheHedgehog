@@ -14,4 +14,14 @@ export default class Tile {
 		this.sprites = sprites;
 		this.id = id;
 	}
+
+	/**
+	 * @param {CanvasRenderingContext2D} context Rendering context.
+	 * @param {number} x World pixel x.
+	 * @param {number} y World pixel y.
+	 * @returns {void}
+	 */
+	render(context, x, y) {
+		this.sprites[this.id].render(context, x, y);
+	}
 }

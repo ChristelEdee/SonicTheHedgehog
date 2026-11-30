@@ -19,8 +19,6 @@ export default class PlayerIdlingState extends PlayerState {
 	 */
 	enter() {
 		this.player.velocity.x = 0;
-		this.player.velocity.y = 0;
-		this.player.isOnGround = true;
 		this.animation = this.player.getAnimation(this.pose);
 	}
 
@@ -44,7 +42,7 @@ export default class PlayerIdlingState extends PlayerState {
 	handleInput() {
 		const input = this.game.input;
 
-		if (input.isKeyPressed(Input.KEYS.SPACE)) {
+		if (this.player.isOnGround && input.isKeyPressed(Input.KEYS.SPACE)) {
 			this.player.stateMachine.change(PlayerStateName.Jumping);
 			return;
 		}

@@ -191,25 +191,32 @@ export default class PlayerState extends State {
 	 * @returns {void}
 	 */
 	updatePosition(dt) {
-		const dx = this.player.velocity.x * dt;
+		const { position, dimensions, map, velocity } = this.player;
+		const feet = position.y + dimensions.y;
+		const followsGround = this.player.isOnGround && velocity.y >= 0;
+		// Stay attached to shallow changes in floor height, but fall off ledges.
+		const step = followsGround ? map.tileSize / 2 : 0;
 		const dy = this.player.velocity.y * dt;
 
-		this.player.position.x += dx;
-		this.checkHorizontalCollisions();
-		this.player.position.y += dy;
-		this.checkVerticalCollisions();
-
-		// Keep the player inside the map. The position is not rounded here:
-		// slow movement is less than a pixel per frame, and rounding every frame
-		// would erase it. render() rounds when drawing instead.
-		this.player.position.x = Math.max(
+		position.x = Math.max(
 			0,
 			Math.min(
-				this.player.position.x,
-				this.player.map.width * this.player.map.tileSize -
-					this.player.dimensions.x,
+				position.x + velocity.x * dt,
+				map.width * map.tileSize - dimensions.x,
 			),
 		);
+
+		// Lift the hitbox before checking side walls when walking uphill.
+		const uphillFloor = followsGround
+			? this.findFloor(feet - step, feet)
+			: null;
+		const initialY = position.y;
+		if (uphillFloor !== null) {
+			position.y = uphillFloor - dimensions.y;
+		}
+		this.checkHorizontalCollisions();
+		position.y = initialY + dy;
+		this.checkVerticalCollisions(feet - step, step);
 	}
 
 	/**
@@ -265,23 +272,22 @@ export default class PlayerState extends State {
 	}
 
 	/**
+	 * @param {number} minFloor Highest surface the player's feet can reach.
+	 * @param {number} snapDown How far to follow the floor downhill.
 	 * @returns {void}
 	 */
-	checkVerticalCollisions() {
+	checkVerticalCollisions(minFloor, snapDown) {
 		const tileSize = this.player.map.tileSize;
 		const { left: tileLeft, right: tileRight } = this.getFeetColumns();
 		const tileTop = Math.floor(this.player.position.y / tileSize);
-		const tileBottom = Math.floor(
-			(this.player.position.y + this.player.dimensions.y) / tileSize,
-		);
 
 		this.player.isOnGround = false;
 
 		if (this.player.velocity.y >= 0) {
-			// Falling or on ground
-			if (this.checkSolidCollision(tileLeft, tileRight, tileBottom)) {
-				this.player.position.y =
-					tileBottom * tileSize - this.player.dimensions.y;
+			const feet = this.player.position.y + this.player.dimensions.y;
+			const floor = this.findFloor(minFloor, feet + snapDown);
+			if (floor !== null) {
+				this.player.position.y = floor - this.player.dimensions.y;
 				this.player.velocity.y = 0;
 				this.player.isOnGround = true;
 			}
@@ -298,15 +304,26 @@ export default class PlayerState extends State {
 	}
 
 	/**
-	 * @param {number} tileLeft Leftmost column under the player.
-	 * @param {number} tileRight Rightmost column under the player.
-	 * @param {number} tileBottom Row under the player.
-	 * @returns {boolean} Whether the player is standing on a solid tile.
+	 * Samples both feet and returns the highest floor in reach.
+	 * @param {number} minY Highest world Y to consider.
+	 * @param {number} maxY Lowest world Y to consider.
+	 * @returns {number | null} Ground height, if found.
 	 */
-	checkSolidCollision(tileLeft, tileRight, tileBottom) {
-		return (
-			this.player.map.isSolidTileAt(tileLeft, tileBottom) ||
-			this.player.map.isSolidTileAt(tileRight, tileBottom)
-		);
+	findFloor(minY, maxY) {
+		const { position, dimensions, map } = this.player;
+		let floor = null;
+		for (
+			let row = Math.floor(minY / map.tileSize);
+			row <= Math.floor(maxY / map.tileSize);
+			row++
+		) {
+			for (const x of [position.x, position.x + dimensions.x - 1]) {
+				const y = map.getFloorAt(x, row);
+				if (y !== null && y >= minY && y <= maxY) {
+					floor = floor === null ? y : Math.min(y, floor);
+				}
+			}
+		}
+		return floor;
 	}
 }

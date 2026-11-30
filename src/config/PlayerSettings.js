@@ -11,7 +11,7 @@ export const PlayerSettings = {
 	runSpeed: 13,
 	acceleration: 4.5,
 	deceleration: 14,
-	jumpHeight: 6,
+	jumpHeight: 7,
 	timeToApex: 0.44,
 	maxFallSpeed: 15,
 };

@@ -74,12 +74,12 @@ declare global {
 	type PlayerAnimationSet = {
 		readonly idle: SpriteAnimation;
 		readonly walk: SpriteAnimation;
-		readonly run: SpriteAnimation;
+		//readonly run: SpriteAnimation;
 		readonly jump: SpriteAnimation;
-		readonly hit: SpriteAnimation;
-		readonly death: SpriteAnimation;
-		readonly lookup: SpriteAnimation;
-		readonly duck: SpriteAnimation;
+		//readonly hit: SpriteAnimation;
+		//readonly death: SpriteAnimation;
+		//readonly lookup: SpriteAnimation;
+		//readonly duck: SpriteAnimation;
 	};
 
 	/** Player tuning; see src/config/PlayerSettings.js for units. */

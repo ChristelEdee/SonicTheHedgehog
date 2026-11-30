@@ -1,5 +1,6 @@
 import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
+import { TileName } from "@src/enums.js";
 import Tile from "./Tile.js";
 
 /**
@@ -23,7 +24,7 @@ export default class Tilemap {
 		const tileLayers = mapDefinition.layers.filter(
 			(layer) => layer.name !== "objects",
 		);
-		/** @type {Map<number, { firstGid: number, sprites: Sprite[] }>} */
+		/** @type {Map<number, { firstGid: number, sprites: Sprite[], firstSolidId: number }>} */
 		const sheetsByGid = new Map();
 
 		for (const tileset of mapDefinition.tilesets) {
@@ -39,7 +40,10 @@ export default class Tilemap {
 				this.tileWidth,
 				this.tileHeight,
 			);
-			const sheet = { firstGid: tileset.firstGid, sprites };
+			// The starting sheet's first eight rows contain scenery above the grass.
+			const firstSolidId =
+				definition.name === TileName.BumpyStraight ? 8 * tileset.columns : 0;
+			const sheet = { firstGid: tileset.firstGid, sprites, firstSolidId };
 			for (let id = 0; id < tileset.tileCount; id++) {
 				sheetsByGid.set(sheet.firstGid + id, sheet);
 			}
@@ -57,7 +61,8 @@ export default class Tilemap {
 					throw new Error(`No loaded tileset for GID ${gid} in "${name}".`);
 				}
 
-				return new Tile(gid - sheet.firstGid, sheet.sprites);
+				const id = gid - sheet.firstGid;
+				return new Tile(id, sheet.sprites, id >= sheet.firstSolidId);
 			}),
 		}));
 	}
@@ -113,12 +118,12 @@ export default class Tilemap {
 	}
 
 	/**
-	 * Uses terrain occupancy as the initial collision rule.
+	 * Checks whether a terrain tile blocks movement.
 	 * @param {number} col Tile column.
 	 * @param {number} row Tile row.
-	 * @returns {boolean} Whether the terrain layer contains a tile at this cell.
+	 * @returns {boolean} Whether the terrain tile is solid.
 	 */
 	isSolidTileAt(col, row) {
-		return this.getTileAt(col, row) !== null;
+		return this.getTileAt(col, row)?.isSolid ?? false;
 	}
 }

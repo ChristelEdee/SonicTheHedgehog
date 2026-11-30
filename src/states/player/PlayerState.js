@@ -92,7 +92,8 @@ export default class PlayerState extends State {
 			context.translate(x, y);
 		}
 
-		frame.render(context, 0, 0);
+		const { x: width, y: height } = this.player.dimensions;
+		frame.render(context, (width - frame.width) / 2, height - frame.height);
 		context.restore();
 	}
 

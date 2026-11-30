@@ -16,6 +16,8 @@ export default class Tilemap {
 		this.height = mapDefinition.height;
 		this.tileWidth = mapDefinition.tileWidth;
 		this.tileHeight = mapDefinition.tileHeight;
+		// Player collision currently uses square tiles.
+		this.tileSize = this.tileWidth;
 
 		// Gameplay objects use this layer as placement data for their own sprites.
 		const tileLayers = mapDefinition.layers.filter(

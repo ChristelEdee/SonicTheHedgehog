@@ -1,4 +1,3 @@
-import Input from "@lib/Input.js";
 import Sonic from "@src/entities/Sonic.js";
 
 /**

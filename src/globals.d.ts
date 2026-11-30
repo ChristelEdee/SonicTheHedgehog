@@ -3,8 +3,8 @@ import type CanvasValue from "@lib/Canvas.js";
 import type GraphicValue from "@lib/Graphic.js";
 import type SpriteValue from "@lib/Sprite.js";
 import type VectorValue from "@lib/Vector.js";
-import type GameObjectEntity from "./objects/GameObject.js";
-import type PlayerEntity from "./objects/player/Player.js";
+import type PlayerEntity from "./entities/Sonic.js";
+import type GameObjectEntity from "./GameObject.js";
 import type CameraService from "./services/Camera.js";
 import type MapService from "./services/Map.js";
 import type TileService from "./services/Tile.js";
@@ -55,6 +55,7 @@ declare global {
 		readonly height: number;
 		readonly tileWidth: number;
 		readonly tileHeight: number;
+		readonly spawn: { readonly x: number; readonly y: number };
 		readonly tilesets: readonly MapTilesetDefinition[];
 		readonly layers: readonly MapLayerDefinition[];
 	};

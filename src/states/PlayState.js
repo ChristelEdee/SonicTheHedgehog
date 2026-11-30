@@ -1,6 +1,7 @@
 import State from "@lib/State.js";
 import { DEBUG_TOGGLE_KEY } from "@src/config/config.js";
 import { map } from "@src/config/map.js";
+import Sonic from "@src/entities/Sonic.js";
 import Camera from "@src/services/Camera.js";
 import Tilemap from "@src/services/Map.js";
 
@@ -10,6 +11,9 @@ import Tilemap from "@src/services/Map.js";
 export default class PlayState extends State {
 	/** @type {Tilemap | undefined} */
 	tileMap;
+
+	/** @type {Player | undefined} */
+	player;
 
 	/** @type {Camera | undefined} */
 	camera;
@@ -24,20 +28,17 @@ export default class PlayState extends State {
 
 		const canvas = this.game.canvas;
 		this.tileMap = new Tilemap(this.game, map);
+		const player = new Sonic(this.game, map.spawn.x, map.spawn.y, this.tileMap);
+		this.player = player;
 		const worldWidth = this.tileMap.width * this.tileMap.tileWidth;
 		const worldHeight = this.tileMap.height * this.tileMap.tileHeight;
 
 		this.camera = new Camera(
-			this.game.input,
+			player,
 			canvas.width,
 			canvas.height,
 			worldWidth,
 			worldHeight,
-		);
-		// Start at the same opening view as before camera movement.
-		this.camera.y = this.camera.clamp(
-			24 * this.tileMap.tileHeight,
-			worldHeight - canvas.height,
 		);
 	}
 
@@ -48,7 +49,8 @@ export default class PlayState extends State {
 	update(dt) {
 		const { debug, input } = this.game;
 
-		this.camera?.update(dt);
+		this.player?.update(dt);
+		this.camera?.update();
 
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);
@@ -60,7 +62,7 @@ export default class PlayState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
-		if (!this.tileMap || !this.camera) {
+		if (!this.tileMap || !this.player || !this.camera) {
 			return;
 		}
 
@@ -72,6 +74,7 @@ export default class PlayState extends State {
 
 		this.camera.applyTransform(context);
 		this.tileMap.render(context);
+		this.player.render(context);
 		this.camera.resetTransform(context);
 	}
 }

@@ -12,7 +12,7 @@ import PlayerWalkingState from "@src/states/player/PlayerWalkingState.js";
  * The player character. Movement, animation, and drawing live in the player
  * states; this class holds what every state shares.
  */
-export default class Player extends GameObject {
+export default class Sonic extends GameObject {
 	/** Sprite height in pixels. */
 	static HEIGHT = 24;
 
@@ -28,7 +28,7 @@ export default class Player extends GameObject {
 	 * @param {string} [character=CharacterName.Sonic] Character sprite set.
 	 */
 	constructor(services, x, y, map, character = CharacterName.Sonic) {
-		super(x, y, 16, Player.HEIGHT);
+		super(x, y, 16, Sonic.HEIGHT);
 		this.services = services;
 		this.map = map;
 		this.character = character;

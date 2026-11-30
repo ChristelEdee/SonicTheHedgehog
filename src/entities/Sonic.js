@@ -45,6 +45,8 @@ export default class Sonic extends GameObject {
 			walk: new Animation(this.sprites.walk, 0.1),
 			run: new Animation(this.sprites.run, 0.08),
 			jump: new Animation(this.sprites.jump, 0.08),
+			lookup: new Animation(this.sprites.lookup, 0.2),
+			duck: new Animation(this.sprites.duck, 0.2),
 		};
 
 		this.stateMachine = new StateMachine();
@@ -63,6 +65,14 @@ export default class Sonic extends GameObject {
 		this.stateMachine.add(
 			PlayerStateName.Jumping,
 			new PlayerJumpingState(services, this),
+		);
+		this.stateMachine.add(
+			PlayerStateName.LookingUp,
+			new PlayerIdlingState(services, this, "lookup"),
+		);
+		this.stateMachine.add(
+			PlayerStateName.Ducking,
+			new PlayerIdlingState(services, this, "duck"),
 		);
 
 		this.stateMachine.change(PlayerStateName.Idling);

@@ -79,8 +79,8 @@ declare global {
 		readonly jump: SpriteAnimation;
 		//readonly hit: SpriteAnimation;
 		//readonly death: SpriteAnimation;
-		//readonly lookup: SpriteAnimation;
-		//readonly duck: SpriteAnimation;
+		readonly lookup: SpriteAnimation;
+		readonly duck: SpriteAnimation;
 	};
 
 	/** Player tuning; see src/config/PlayerSettings.js for units. */

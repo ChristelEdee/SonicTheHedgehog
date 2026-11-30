@@ -2,8 +2,18 @@ import Input from "@lib/Input.js";
 import { PlayerStateName } from "@src/enums.js";
 import PlayerState from "./PlayerState.js";
 
-/** Standing still on the ground. */
+/** Standing still in the idle, look-up, or duck pose. */
 export default class PlayerIdlingState extends PlayerState {
+	/**
+	 * @param {GameServices} game Game services.
+	 * @param {Player} player State owner.
+	 * @param {"idle" | "lookup" | "duck"} [pose="idle"] Animation to show.
+	 */
+	constructor(game, player, pose = "idle") {
+		super(game, player);
+		this.pose = pose;
+	}
+
 	/**
 	 * @returns {void}
 	 */
@@ -11,7 +21,7 @@ export default class PlayerIdlingState extends PlayerState {
 		this.player.velocity.x = 0;
 		this.player.velocity.y = 0;
 		this.player.isOnGround = true;
-		this.animation = this.player.getAnimation("idle");
+		this.animation = this.player.getAnimation(this.pose);
 	}
 
 	/**
@@ -39,8 +49,23 @@ export default class PlayerIdlingState extends PlayerState {
 			return;
 		}
 
-		if (input.isKeyHeld(Input.KEYS.A) || input.isKeyHeld(Input.KEYS.D)) {
+		if (this.getInputDirection() !== 0) {
 			this.player.stateMachine.change(PlayerStateName.Walking);
+			return;
+		}
+
+		let nextState = PlayerStateName.Idling;
+		if (this.player.isOnGround) {
+			if (input.isKeyHeld(Input.KEYS.S)) {
+				nextState = PlayerStateName.Ducking;
+			} else if (input.isKeyHeld(Input.KEYS.W)) {
+				nextState = PlayerStateName.LookingUp;
+			}
+		}
+
+		const machine = this.player.stateMachine;
+		if (machine.states.get(nextState) !== this) {
+			machine.change(nextState);
 		}
 	}
 }

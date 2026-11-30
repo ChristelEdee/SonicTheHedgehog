@@ -45,6 +45,10 @@ export default class PlayState extends State {
 		const viewTop = 24 * this.tileMap.tileHeight;
 
 		context.save();
+		const { width, height } = this.game.canvas;
+		context.fillStyle = "#1c77cd";
+		context.fillRect(0, 0, width, height);
+
 		context.translate(0, -viewTop);
 		this.tileMap.render(context);
 		context.restore();

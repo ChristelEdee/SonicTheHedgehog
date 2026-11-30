@@ -6,7 +6,7 @@ import Input from "@lib/Input.js";
  */
 export default class Camera {
 	/** Pixels per second the camera moves while a key is held. */
-	static SPEED = 150;
+	static SPEED = 200;
 
 	/**
 	 *

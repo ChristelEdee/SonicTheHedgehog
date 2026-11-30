@@ -24,24 +24,31 @@ export default class PlayState extends State {
 
 		const canvas = this.game.canvas;
 		this.tileMap = new Tilemap(this.game, map);
+		const worldWidth = this.tileMap.width * this.tileMap.tileWidth;
+		const worldHeight = this.tileMap.height * this.tileMap.tileHeight;
 
 		this.camera = new Camera(
 			this.game.input,
 			canvas.width,
 			canvas.height,
-			this.tileMap.width * 16,
-			this.tileMap.height * 16,
+			worldWidth,
+			worldHeight,
+		);
+		// Start at the same opening view as before camera movement.
+		this.camera.y = this.camera.clamp(
+			24 * this.tileMap.tileHeight,
+			worldHeight - canvas.height,
 		);
 	}
 
 	/**
-	 * @param {number} _dt Elapsed seconds.
+	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
 	 */
-	update(_dt) {
+	update(dt) {
 		const { debug, input } = this.game;
 
-		this.camera?.update(_dt);
+		this.camera?.update(dt);
 
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);
@@ -53,28 +60,18 @@ export default class PlayState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
-		if (!this.tileMap) {
+		if (!this.tileMap || !this.camera) {
 			return;
 		}
-
-		// Start above the bottom of the map so the opening shows more scenery.
-		const viewTop = 24 * this.tileMap.tileHeight;
 
 		context.save();
 		const { width, height } = this.game.canvas;
 		context.fillStyle = "#1c77cd";
 		context.fillRect(0, 0, width, height);
+		context.restore();
 
-		context.translate(0, -viewTop);
-
-		if (!this.tileMap || !this.camera) {
-			return;
-		}
-
-		// Everything drawn between these two calls is in world space.
 		this.camera.applyTransform(context);
 		this.tileMap.render(context);
-		context.restore();
 		this.camera.resetTransform(context);
 	}
 }

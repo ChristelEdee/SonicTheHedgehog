@@ -156,6 +156,12 @@ export default class PlayerState extends State {
 				0,
 				toPixels(PlayerSettings.deceleration) * dt,
 			);
+		} else if (velocity.x * direction < 0) {
+			velocity.x = approach(
+				velocity.x,
+				0,
+				toPixels(PlayerSettings.turnDeceleration) * dt,
+			);
 		} else {
 			velocity.x = approach(
 				velocity.x,
@@ -205,6 +211,10 @@ export default class PlayerState extends State {
 	 */
 	moveAlongTerrain(dt) {
 		const { position, dimensions, map, velocity } = this.player;
+		if (this.player.downhillTarget !== null) {
+			this.descendSlopeFace(dt, this.player.downhillTarget);
+			return;
+		}
 		const previousX = position.x;
 		const previousFeet = position.y + dimensions.y;
 		// A grounded player can follow a steep ramp without snapping up a full tile.
@@ -247,6 +257,29 @@ export default class PlayerState extends State {
 			position.y = floor - dimensions.y;
 			velocity.y = 0;
 			this.player.isOnGround = true;
+		} else if (step > 0) {
+			this.player.downhillTarget = map.getDownhillFloor(
+				previousX,
+				position.x,
+				previousFeet,
+			);
+		}
+	}
+
+	/**
+	 * Moves down the near-vertical face before resuming horizontal movement.
+	 * @param {number} dt Elapsed seconds for this movement step.
+	 * @param {number} floor World Y of the curve below the face.
+	 * @returns {void}
+	 */
+	descendSlopeFace(dt, floor) {
+		const { position, dimensions, velocity } = this.player;
+		const targetY = floor - dimensions.y;
+		position.y = Math.min(position.y + toPixels(40) * dt, targetY);
+		if (position.y === targetY) {
+			this.player.downhillTarget = null;
+			this.player.isOnGround = true;
+			velocity.y = 0;
 		}
 	}
 

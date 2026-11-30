@@ -89,6 +89,7 @@ declare global {
 		runSpeed: number;
 		acceleration: number;
 		deceleration: number;
+		turnDeceleration: number;
 		jumpHeight: number;
 		timeToApex: number;
 		maxFallSpeed: number;

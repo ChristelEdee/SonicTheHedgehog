@@ -9,7 +9,7 @@ export default class Tile {
 	/**
 	 * @param {number} id Zero-based tile sheet index.
 	 * @param {readonly Sprite[]} sprites Every sprite in the tile sheet.
-	 * @param {{left: number, right: number}} [surface] Floor Y at the tile's left and right edges.
+	 * @param {{left: number, right: number, downhillLip?: boolean, downhillEntry?: boolean}} [surface] Floor Y at the tile's left and right edges.
 	 * @param {{left: number, right: number}} [bank] Top of terrain that blocks side entry.
 	 */
 	constructor(id, sprites, surface, bank) {

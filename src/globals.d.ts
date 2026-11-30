@@ -3,6 +3,7 @@ import type CanvasValue from "@lib/Canvas.js";
 import type GraphicValue from "@lib/Graphic.js";
 import type SpriteValue from "@lib/Sprite.js";
 import type VectorValue from "@lib/Vector.js";
+import type CameraService from "./services/Camera.js";
 import type MapService from "./services/Map.js";
 import type TileService from "./services/Tile.js";
 
@@ -20,6 +21,7 @@ import type TileService from "./services/Tile.js";
 
 declare global {
 	// Runtime class aliases used by JSDoc across the application.
+	type Camera = CameraService;
 	type Canvas = CanvasValue;
 	/** The level's tile map. */
 	type TileMap = MapService;

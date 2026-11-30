@@ -1,6 +1,7 @@
 import State from "@lib/State.js";
 import { DEBUG_TOGGLE_KEY } from "@src/config/config.js";
 import { map } from "@src/config/map.js";
+import Camera from "@src/services/Camera.js";
 import Tilemap from "@src/services/Map.js";
 
 /**
@@ -10,6 +11,9 @@ export default class PlayState extends State {
 	/** @type {Tilemap | undefined} */
 	tileMap;
 
+	/** @type {Camera | undefined} */
+	camera;
+
 	/**
 	 * Builds the map when entering gameplay.
 	 * @param {Record<string, never>} props Transition data.
@@ -17,7 +21,17 @@ export default class PlayState extends State {
 	 */
 	enter(props) {
 		super.enter(props);
+
+		const canvas = this.game.canvas;
 		this.tileMap = new Tilemap(this.game, map);
+
+		this.camera = new Camera(
+			this.game.input,
+			canvas.width,
+			canvas.height,
+			this.tileMap.width * 16,
+			this.tileMap.height * 16,
+		);
 	}
 
 	/**

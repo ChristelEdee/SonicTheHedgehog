@@ -115,23 +115,27 @@ export default class PlayerState extends State {
 	}
 
 	/**
-	 * Once on the ground, idle only when stopped and not pushing a direction.
-	 * Pushing into a wall keeps walking, so the walk cycle keeps playing.
+	 * Selects the ground animation using the player's current speed.
 	 *
 	 * @returns {void}
 	 */
 	changeToGroundState() {
-		const isStopped = this.player.velocity.x === 0;
+		const speed = Math.abs(this.player.velocity.x);
+		const machine = this.player.stateMachine;
+		let nextState = PlayerStateName.Walking;
+		if (speed >= toPixels(PlayerSettings.walkSpeed)) {
+			nextState = PlayerStateName.Running;
+		} else if (speed === 0 && this.getInputDirection() === 0) {
+			nextState = PlayerStateName.Idling;
+		}
 
-		this.player.stateMachine.change(
-			isStopped && this.getInputDirection() === 0
-				? PlayerStateName.Idling
-				: PlayerStateName.Walking,
-		);
+		if (machine.currentState !== machine.states.get(nextState)) {
+			machine.change(nextState);
+		}
 	}
 
 	/**
-	 * Accelerates toward walk speed while A or D is held, and slows to a stop
+	 * Accelerates toward run speed while A or D is held, and slows to a stop
 	 * when neither is held.
 	 *
 	 * @param {number} dt Elapsed seconds.
@@ -139,7 +143,7 @@ export default class PlayerState extends State {
 	 */
 	handleHorizontalMovement(dt) {
 		const velocity = this.player.velocity;
-		const topSpeed = toPixels(PlayerSettings.walkSpeed);
+		const topSpeed = toPixels(PlayerSettings.runSpeed);
 		const direction = this.getInputDirection();
 
 		if (direction !== 0) {

@@ -5,6 +5,9 @@ import Sonic from "@src/entities/Sonic.js";
  * anything outside the world
  */
 export default class Camera {
+	/** Extra space above the player, in world pixels. */
+	static VERTICAL_LOOK_AHEAD = 97;
+
 	/**
 	 *
 	 * @param {Sonic} player Player to follow.
@@ -36,7 +39,7 @@ export default class Camera {
 	}
 
 	/**
-	 * Centres the view on the player.
+	 * Follows the player with extra room above them.
 	 *
 	 * @returns {void}
 	 */
@@ -49,7 +52,7 @@ export default class Camera {
 			this.worldWidth - this.viewportWidth,
 		);
 		this.y = this.clamp(
-			centerY - this.viewportHeight / 2,
+			centerY - this.viewportHeight / 2 - Camera.VERTICAL_LOOK_AHEAD,
 			this.worldHeight - this.viewportHeight,
 		);
 	}

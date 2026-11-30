@@ -6,6 +6,7 @@ import { CharacterName, PlayerStateName } from "@src/enums.js";
 import GameObject from "@src/GameObject.js";
 import PlayerIdlingState from "@src/states/player/PlayerIdlingState.js";
 import PlayerJumpingState from "@src/states/player/PlayerJumpingState.js";
+import PlayerRunningState from "@src/states/player/PlayerRunningState.js";
 import PlayerWalkingState from "@src/states/player/PlayerWalkingState.js";
 
 /**
@@ -42,7 +43,8 @@ export default class Sonic extends GameObject {
 		this.animations = {
 			idle: new Animation(this.sprites.idle, 0.2),
 			walk: new Animation(this.sprites.walk, 0.1),
-			jump: new Animation(this.sprites.jump, 0.2),
+			run: new Animation(this.sprites.run, 0.08),
+			jump: new Animation(this.sprites.jump, 0.08),
 		};
 
 		this.stateMachine = new StateMachine();
@@ -53,6 +55,10 @@ export default class Sonic extends GameObject {
 		this.stateMachine.add(
 			PlayerStateName.Walking,
 			new PlayerWalkingState(services, this),
+		);
+		this.stateMachine.add(
+			PlayerStateName.Running,
+			new PlayerRunningState(services, this),
 		);
 		this.stateMachine.add(
 			PlayerStateName.Jumping,

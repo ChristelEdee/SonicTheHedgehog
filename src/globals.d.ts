@@ -75,7 +75,7 @@ declare global {
 	type PlayerAnimationSet = {
 		readonly idle: SpriteAnimation;
 		readonly walk: SpriteAnimation;
-		//readonly run: SpriteAnimation;
+		readonly run: SpriteAnimation;
 		readonly jump: SpriteAnimation;
 		//readonly hit: SpriteAnimation;
 		//readonly death: SpriteAnimation;
@@ -86,6 +86,7 @@ declare global {
 	/** Player tuning; see src/config/PlayerSettings.js for units. */
 	type PlayerSettingValues = {
 		walkSpeed: number;
+		runSpeed: number;
 		acceleration: number;
 		deceleration: number;
 		jumpHeight: number;

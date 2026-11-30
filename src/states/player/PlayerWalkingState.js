@@ -46,9 +46,6 @@ export default class PlayerWalkingState extends PlayerState {
 		// 	return;
 		// }
 
-		// Stopped and not pushing; pushing into a wall keeps the walk cycle.
-		if (this.player.velocity.x === 0 && this.getInputDirection() === 0) {
-			this.player.stateMachine.change(PlayerStateName.Idling);
-		}
+		this.changeToGroundState();
 	}
 }

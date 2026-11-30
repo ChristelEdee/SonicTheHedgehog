@@ -42,7 +42,7 @@ export default class PlayState extends State {
 		}
 
 		// Start above the bottom of the map so the opening shows more scenery.
-		const viewTop = 28 * this.tileMap.tileHeight;
+		const viewTop = 24 * this.tileMap.tileHeight;
 
 		context.save();
 		context.translate(0, -viewTop);

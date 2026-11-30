@@ -185,18 +185,30 @@ export default class PlayerState extends State {
 	}
 
 	/**
-	 * Moves one axis at a time, resolving tile collisions after each.
+	 * Moves the player and lands only on upward-facing terrain surfaces.
 	 *
 	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
 	 */
 	updatePosition(dt) {
+		// Sample the ramp several times if a frame covers a large distance.
+		const distance = Math.abs(this.player.velocity.x * dt);
+		const steps = Math.max(1, Math.ceil(distance / 4));
+		for (let i = 0; i < steps; i++) {
+			this.moveAlongTerrain(dt / steps);
+		}
+	}
+
+	/**
+	 * @param {number} dt Elapsed seconds for this movement step.
+	 * @returns {void}
+	 */
+	moveAlongTerrain(dt) {
 		const { position, dimensions, map, velocity } = this.player;
-		const feet = position.y + dimensions.y;
-		const followsGround = this.player.isOnGround && velocity.y >= 0;
-		// Stay attached to shallow changes in floor height, but fall off ledges.
-		const step = followsGround ? map.tileSize / 2 : 0;
-		const dy = this.player.velocity.y * dt;
+		const previousX = position.x;
+		const previousFeet = position.y + dimensions.y;
+		// A grounded player can follow a steep ramp without snapping up a full tile.
+		const step = this.player.isOnGround ? (map.tileSize * 3) / 4 : 0;
 
 		position.x = Math.max(
 			0,
@@ -205,101 +217,36 @@ export default class PlayerState extends State {
 				map.width * map.tileSize - dimensions.x,
 			),
 		);
-
-		// Lift the hitbox before checking side walls when walking uphill.
-		const uphillFloor = followsGround
-			? this.findFloor(feet - step, feet)
-			: null;
-		const initialY = position.y;
-		if (uphillFloor !== null) {
-			position.y = uphillFloor - dimensions.y;
-		}
-		this.checkHorizontalCollisions();
-		position.y = initialY + dy;
-		this.checkVerticalCollisions(feet - step, step);
-	}
-
-	/**
-	 * @returns {void}
-	 */
-	checkHorizontalCollisions() {
-		const tileSize = this.player.map.tileSize;
-		const tileLeft = Math.floor(this.player.position.x / tileSize);
-		const tileRight = Math.floor(
-			(this.player.position.x + this.player.dimensions.x) / tileSize,
-		);
-		const tileTop = Math.floor(this.player.position.y / tileSize);
-		const tileBottom = Math.floor(
-			(this.player.position.y + this.player.dimensions.y - 1) / tileSize,
-		);
-
-		if (this.player.velocity.x > 0) {
-			// Moving right
-			for (let y = tileTop; y <= tileBottom; y++) {
-				if (this.player.map.isSolidTileAt(tileRight, y)) {
-					this.player.position.x =
-						tileRight * tileSize - this.player.dimensions.x;
-					this.player.velocity.x = 0;
-					break;
-				}
-			}
-		} else if (this.player.velocity.x < 0) {
-			// Moving left
-			for (let y = tileTop; y <= tileBottom; y++) {
-				if (this.player.map.isSolidTileAt(tileLeft, y)) {
-					this.player.position.x = (tileLeft + 1) * tileSize;
-					this.player.velocity.x = 0;
-					break;
-				}
+		if (position.x !== previousX) {
+			const leadingX = position.x + (velocity.x > 0 ? dimensions.x - 1 : 0);
+			const floor =
+				step > 0 ? this.findFloor(previousFeet - step, previousFeet) : null;
+			const footY = floor ?? previousFeet;
+			const leadingFloor = map.getFloorAt(
+				leadingX,
+				Math.floor((footY + 0.001) / map.tileSize),
+			);
+			// Terrain art above a continuous lower path can overlap the hitbox.
+			const hasFloorAhead =
+				leadingFloor !== null && Math.abs(leadingFloor - footY) < 0.001;
+			if (!hasFloorAhead && map.isInsideBank(leadingX, footY - 0.001)) {
+				position.x = previousX;
+				velocity.x = 0;
 			}
 		}
-	}
-
-	/**
-	 * Columns the player stands on and bumps their head in.
-	 *
-	 * @returns {{ left: number; right: number }} Leftmost and rightmost columns.
-	 */
-	getFeetColumns() {
-		const tileSize = this.player.map.tileSize;
-
-		return {
-			left: Math.floor(this.player.position.x / tileSize),
-			right: Math.floor(
-				(this.player.position.x + this.player.dimensions.x - 1) / tileSize,
-			),
-		};
-	}
-
-	/**
-	 * @param {number} minFloor Highest surface the player's feet can reach.
-	 * @param {number} snapDown How far to follow the floor downhill.
-	 * @returns {void}
-	 */
-	checkVerticalCollisions(minFloor, snapDown) {
-		const tileSize = this.player.map.tileSize;
-		const { left: tileLeft, right: tileRight } = this.getFeetColumns();
-		const tileTop = Math.floor(this.player.position.y / tileSize);
-
+		position.y += velocity.y * dt;
 		this.player.isOnGround = false;
 
-		if (this.player.velocity.y >= 0) {
-			const feet = this.player.position.y + this.player.dimensions.y;
-			const floor = this.findFloor(minFloor, feet + snapDown);
-			if (floor !== null) {
-				this.player.position.y = floor - this.player.dimensions.y;
-				this.player.velocity.y = 0;
-				this.player.isOnGround = true;
-			}
-		} else if (this.player.velocity.y < 0) {
-			// Jumping
-			if (
-				this.player.map.isSolidTileAt(tileLeft, tileTop) ||
-				this.player.map.isSolidTileAt(tileRight, tileTop)
-			) {
-				this.player.position.y = (tileTop + 1) * tileSize;
-				this.player.velocity.y = 0;
-			}
+		if (velocity.y < 0) {
+			return;
+		}
+
+		const feet = position.y + dimensions.y;
+		const floor = this.findFloor(previousFeet - step, feet + step);
+		if (floor !== null) {
+			position.y = floor - dimensions.y;
+			velocity.y = 0;
+			this.player.isOnGround = true;
 		}
 	}
 

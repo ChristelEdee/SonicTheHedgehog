@@ -18,3 +18,32 @@ export const slopeProfiles = {
 		192, 192,
 	],
 };
+
+// Flat grass and bridge surfaces, in source pixels. Each band is
+// [left edge, right edge (exclusive), surface Y].
+/** @type {Record<string, readonly (readonly [number, number, number])[]>} */
+export const flatSurfaces = {
+	[TileName.BumpyStraight]: [[0, 256, 128]],
+	[TileName.BumpyStraightNoTrees]: [[0, 256, 128]],
+	[TileName.StraightNoTrees]: [[0, 256, 192]],
+	[TileName.Mountain]: [
+		[0, 256, 192],
+		[32, 224, 96],
+	],
+	[TileName.EdgeLeft]: [[0, 64, 192]],
+	[TileName.EdgeRight]: [[192, 256, 128]],
+	[TileName.Hop]: [
+		[0, 64, 64],
+		[64, 256, 16],
+	],
+	[TileName.HopWithBackground]: [
+		[0, 64, 64],
+		[64, 256, 16],
+	],
+	[TileName.TwoHops]: [
+		[0, 96, 128],
+		[96, 160, 96],
+		[160, 256, 64],
+	],
+	[TileName.Bridge]: [[0, 256, 128]],
+};

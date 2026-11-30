@@ -8,6 +8,8 @@ export const map = {
 	height: 50,
 	tileWidth: 16,
 	tileHeight: 16,
+	// Top-left of Sonic's hitbox, with feet at the grass row (y = 640).
+	spawn: { x: 48, y: 616 },
 	tilesets: [
 		{
 			firstGid: 1,

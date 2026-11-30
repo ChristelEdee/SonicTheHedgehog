@@ -9,10 +9,12 @@ export default class Tile {
 	/**
 	 * @param {number} id Zero-based tile sheet index.
 	 * @param {readonly Sprite[]} sprites Every sprite in the tile sheet.
+	 * @param {boolean} [isSolid=true] Whether the tile blocks movement.
 	 */
-	constructor(id, sprites) {
+	constructor(id, sprites, isSolid = true) {
 		this.sprites = sprites;
 		this.id = id;
+		this.isSolid = isSolid;
 	}
 
 	/**

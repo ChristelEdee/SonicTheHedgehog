@@ -63,3 +63,14 @@ export const CharacterName = {
 	Sonic: "Sonic",
 	Eggman: "Eggman",
 };
+
+export const PlayerStateName = {
+	Idling: "idling",
+	Walking: "walking",
+	Running: "running",
+	Jumping: "jumping",
+	Hit: "hit",
+	Death: "death",
+	LookingUp: "looking-up",
+	Ducking: "ducking",
+};

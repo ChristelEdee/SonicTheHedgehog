@@ -1,32 +1,34 @@
-import Input from "@lib/Input.js";
 import State from "@lib/State.js";
-import {
-	CANVAS_HEIGHT,
-	CANVAS_WIDTH,
-	DEBUG_TOGGLE_KEY,
-} from "@src/config/config.js";
-import { StateName } from "@src/enums.js";
+import { DEBUG_TOGGLE_KEY } from "@src/config/config.js";
+import { map } from "@src/config/map.js";
+import Tilemap from "@src/services/Map.js";
 
 /**
- * Runs the game itself.
- *
- * @extends {State<unknown>}
+ * Draws the opening view of the level.
  */
 export default class PlayState extends State {
+	/** @type {Tilemap | undefined} */
+	tileMap;
+
+	/**
+	 * Builds the map when entering gameplay.
+	 * @param {Record<string, never>} props Transition data.
+	 * @returns {void}
+	 */
+	enter(props) {
+		super.enter(props);
+		this.tileMap = new Tilemap(this.game, map);
+	}
+
 	/**
 	 * @param {number} _dt Elapsed seconds.
 	 * @returns {void}
 	 */
 	update(_dt) {
-		const { debug, input, stateMachine } = this.game;
+		const { debug, input } = this.game;
 
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);
-		}
-
-		// Placeholder until the game has a real way to end.
-		if (input.isKeyPressed(Input.KEYS.ENTER)) {
-			stateMachine.change(StateName.GameOver);
 		}
 	}
 
@@ -35,13 +37,20 @@ export default class PlayState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
-		context.fillStyle = "white";
-		context.textAlign = "center";
-		context.font = "16px sans-serif";
-		context.fillText(
-			"Your game goes here. Press Enter to end.",
-			CANVAS_WIDTH / 2,
-			CANVAS_HEIGHT / 2,
-		);
+		if (!this.tileMap) {
+			return;
+		}
+
+		// Start above the bottom of the map so the opening shows more scenery.
+		const viewTop = 24 * this.tileMap.tileHeight;
+
+		context.save();
+		const { width, height } = this.game.canvas;
+		context.fillStyle = "#1c77cd";
+		context.fillRect(0, 0, width, height);
+
+		context.translate(0, -viewTop);
+		this.tileMap.render(context);
+		context.restore();
 	}
 }

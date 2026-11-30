@@ -41,6 +41,8 @@ export default class PlayState extends State {
 	update(_dt) {
 		const { debug, input } = this.game;
 
+		this.camera?.update(_dt);
+
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);
 		}
@@ -64,7 +66,15 @@ export default class PlayState extends State {
 		context.fillRect(0, 0, width, height);
 
 		context.translate(0, -viewTop);
+
+		if (!this.tileMap || !this.camera) {
+			return;
+		}
+
+		// Everything drawn between these two calls is in world space.
+		this.camera.applyTransform(context);
 		this.tileMap.render(context);
 		context.restore();
+		this.camera.resetTransform(context);
 	}
 }

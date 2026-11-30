@@ -84,8 +84,8 @@ export default class PlayerState extends State {
 
 		context.save();
 
-		// The sprite sheet faces left, so mirror the sprite when facing right.
-		if (this.player.facingRight) {
+		// The sprite sheet faces RIGHT, so mirror the sprite when facing left.
+		if (!this.player.facingRight) {
 			context.scale(-1, 1);
 			context.translate(-x - this.player.dimensions.x, y);
 		} else {

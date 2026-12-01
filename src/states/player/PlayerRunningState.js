@@ -6,7 +6,6 @@ export default class PlayerRunningState extends PlayerWalkingState {
 	 * @returns {void}
 	 */
 	enter() {
-		this.player.isOnGround = true;
 		this.animation = this.player.getAnimation("run");
 	}
 }

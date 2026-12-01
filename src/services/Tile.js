@@ -9,12 +9,14 @@ export default class Tile {
 	/**
 	 * @param {number} id Zero-based tile sheet index.
 	 * @param {readonly Sprite[]} sprites Every sprite in the tile sheet.
-	 * @param {boolean} [isSolid=true] Whether the tile blocks movement.
+	 * @param {{left: number, right: number, downhillLip?: boolean, downhillEntry?: boolean}} [surface] Floor Y at the tile's left and right edges.
+	 * @param {{left: number, right: number}} [bank] Top of terrain that blocks side entry.
 	 */
-	constructor(id, sprites, isSolid = true) {
+	constructor(id, sprites, surface, bank) {
 		this.sprites = sprites;
 		this.id = id;
-		this.isSolid = isSolid;
+		this.surface = surface;
+		this.bank = bank;
 	}
 
 	/**

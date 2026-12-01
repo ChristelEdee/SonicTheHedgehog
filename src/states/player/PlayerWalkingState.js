@@ -8,7 +8,6 @@ export default class PlayerWalkingState extends PlayerState {
 	 * @returns {void}
 	 */
 	enter() {
-		this.player.isOnGround = true;
 		this.animation = this.player.getAnimation("walk");
 	}
 
@@ -32,7 +31,10 @@ export default class PlayerWalkingState extends PlayerState {
 	 * @returns {void}
 	 */
 	handleInput() {
-		if (this.game.input.isKeyPressed(Input.KEYS.SPACE)) {
+		if (
+			this.player.isOnGround &&
+			this.game.input.isKeyPressed(Input.KEYS.SPACE)
+		) {
 			this.player.stateMachine.change(PlayerStateName.Jumping);
 		}
 	}

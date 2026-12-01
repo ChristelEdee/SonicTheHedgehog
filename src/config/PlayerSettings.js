@@ -7,13 +7,14 @@ import { TILE_SIZE } from "./config.js";
  * @type {PlayerSettingValues}
  */
 export const PlayerSettings = {
-	walkSpeed: 10,
-	runSpeed: 13,
+	walkSpeed: 12,
+	runSpeed: 15,
 	acceleration: 4.5,
 	deceleration: 14,
-	jumpHeight: 6,
+	turnDeceleration: 36,
+	jumpHeight: 9,
 	timeToApex: 0.44,
-	maxFallSpeed: 15,
+	maxFallSpeed: 18,
 };
 
 /**

@@ -20,6 +20,8 @@ export default class Sonic extends GameObject {
 	/** The sprite sheet draws characters facing left. */
 	facingRight = true;
 	isOnGround = false;
+	/** @type {number | null} Floor to reach while descending a steep slope face. */
+	downhillTarget = null;
 
 	/**
 	 * @param {GameServices} services Game services.

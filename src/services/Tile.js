@@ -6,6 +6,9 @@ import Sprite from "@lib/Sprite.js";
 export default class Tile {
 	static SIZE = 16;
 
+	/**The special tile IDs */
+	static RING = 4499;
+
 	/**
 	 * @param {number} id Zero-based tile sheet index.
 	 * @param {readonly Sprite[]} sprites Every sprite in the tile sheet.

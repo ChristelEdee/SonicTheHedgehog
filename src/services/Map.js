@@ -2,12 +2,16 @@ import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
 import { TileName } from "@src/enums.js";
+import Ring from "@src/objects/Ring.js";
 import Tile from "./Tile.js";
 
 /**
  * Drawable tile layers, with each layer stored in a flat array.
  */
 export default class Tilemap {
+	/** @type {Ring[]} */
+	rings = [];
+
 	/**
 	 * Resolves Tiled IDs to tiles from the corresponding sprite sheets.
 	 * @param {GameServices} services Loaded game services.

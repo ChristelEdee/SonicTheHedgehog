@@ -81,11 +81,17 @@ export default class PlayState extends State {
 		this.camera.resetTransform(context);
 
 		context.save();
-		context.fillStyle = "#fff";
 		context.font = "12px Joystix, monospace";
 		context.textAlign = "left";
 		context.textBaseline = "top";
-		context.fillText(`RINGS ${this.tileMap.ringCount}`, 8, 8);
+		context.shadowColor = "#161025";
+		context.shadowOffsetX = 1;
+		context.shadowOffsetY = 1;
+		context.fillStyle = "#ff3030";
+		context.fillText("RINGS", 8, 8);
+		context.fillStyle = "#fff";
+		context.textAlign = "right";
+		context.fillText(String(this.tileMap.ringCount), 88, 8);
 		context.restore();
 	}
 }

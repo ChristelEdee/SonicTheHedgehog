@@ -34,8 +34,5 @@ export default class PlayerJumpingState extends PlayerState {
 		if (this.player.isOnGround) {
 			this.changeToGroundState();
 		}
-		// } else if (this.player.velocity.y >= 0) {
-		// 	this.player.stateMachine.change(PlayerStateName.Falling);
-		// }
 	}
 }

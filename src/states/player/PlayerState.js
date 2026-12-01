@@ -263,6 +263,7 @@ export default class PlayerState extends State {
 				feet >= spike.y
 			) {
 				floor = floor === null ? spike.y : Math.min(floor, spike.y);
+				this.player.hurt();
 			}
 		}
 		if (floor !== null) {

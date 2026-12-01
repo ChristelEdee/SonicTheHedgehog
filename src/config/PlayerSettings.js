@@ -15,6 +15,8 @@ export const PlayerSettings = {
 	jumpHeight: 9,
 	timeToApex: 0.44,
 	maxFallSpeed: 18,
+	hitJumpHeight: 5,
+	hitJumpDistance: 20,
 };
 
 /**

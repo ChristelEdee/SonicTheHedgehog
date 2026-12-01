@@ -18,7 +18,7 @@ export default class Tilemap {
 	/** @type {{ sprite: Sprite, x: number, y: number }[]} */
 	objectSprites = [];
 
-	/** @type {CollisionRectangle[]} */
+	/** @type {(CollisionRectangle & { pointSide: "top" | "left" })[]} */
 	spikes = [];
 
 	/**
@@ -173,7 +173,13 @@ export default class Tilemap {
 			if (source === "objects-transparent.png" && (id === 0 || id === 7)) {
 				const sprite = sprites.spikes[id === 0 ? 0 : 3];
 				this.objectSprites.push({ sprite, x, y });
-				this.spikes.push({ x, y, width: sprite.width, height: sprite.height });
+				this.spikes.push({
+					x,
+					y,
+					width: sprite.width,
+					height: sprite.height,
+					pointSide: id === 0 ? "top" : "left",
+				});
 			} else if (source === "ring-frames.png") {
 				this.rings.push(new Ring(x, y, sprites.ring));
 			} else if (id === 0 && source && Object.hasOwn(markers, source)) {

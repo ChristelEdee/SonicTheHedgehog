@@ -109,18 +109,22 @@ export default class Sonic extends GameObject {
 		this.invincibleTime = Math.max(0, this.invincibleTime - dt);
 	}
 
-	hurt() {
-		//Not getting hurt when player is in temporary invincible mode
-		if (this.invincibleTime > 0) {
-			return;
+	/**
+	 * @param {number} [direction] Horizontal knockback direction.
+	 * @returns {boolean} Whether the hit was accepted.
+	 */
+	hurt(direction = this.facingRight ? -1 : 1) {
+		if (
+			this.invincibleTime > 0 ||
+			this.stateMachine.currentState ===
+				this.stateMachine.states.get(PlayerStateName.Hit)
+		) {
+			return false;
 		}
 
-		//If player still has rings, go in hit state. Else, player dies:
-		if (this.map.ringCount > 0) {
-			this.stateMachine.change(PlayerStateName.Hit);
-		} else {
-			//this.die(); TO IMPLEMENT LATER
-		}
+		this.stateMachine.change(PlayerStateName.Hit);
+		this.velocity.x = direction * Math.abs(this.velocity.x);
+		return true;
 	}
 
 	/**

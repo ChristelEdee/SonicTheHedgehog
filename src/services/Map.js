@@ -1,7 +1,7 @@
 import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
-import { TileName } from "@src/enums.js";
+import { SpriteSheetsName, TileName } from "@src/enums.js";
 import Ring from "@src/objects/Ring.js";
 import Tile from "./Tile.js";
 
@@ -18,6 +18,7 @@ export default class Tilemap {
 	 * @param {MapDefinition} mapDefinition Level data exported from Tiled.
 	 */
 	constructor(services, mapDefinition) {
+		this.services = services;
 		this.width = mapDefinition.width;
 		this.height = mapDefinition.height;
 		this.tileWidth = mapDefinition.tileWidth;
@@ -116,6 +117,30 @@ export default class Tilemap {
 				return new Tile(id, sheet.sprites, surface, surface);
 			}),
 		}));
+
+		this.initializeObjectTiles();
+	}
+
+	/**
+	 * Replaces object tiles with their game objects.
+	 *
+	 * @private
+	 * @returns {void}
+	 */
+	initializeObjectTiles() {
+		const spriteSheet = this.services.images.get(SpriteSheetsName.Objects2);
+
+		for (let y = 0; y < this.height; y++) {
+			for (let x = 0; x < this.width; x++) {
+				const tileId = this.getTileAt(x, y)?.id;
+				const pixelX = x * this.tileSize;
+				const pixelY = y * this.tileSize;
+
+				if (tileId === Tile.RING) {
+					this.rings.push(new Ring(pixelX, pixelY, spriteSheet));
+				}
+			}
+		}
 	}
 
 	/**

@@ -77,7 +77,7 @@ declare global {
 		readonly walk: SpriteAnimation;
 		readonly run: SpriteAnimation;
 		readonly jump: SpriteAnimation;
-		//readonly hit: SpriteAnimation;
+		readonly hit: SpriteAnimation;
 		//readonly death: SpriteAnimation;
 		readonly lookup: SpriteAnimation;
 		readonly duck: SpriteAnimation;
@@ -93,6 +93,8 @@ declare global {
 		jumpHeight: number;
 		timeToApex: number;
 		maxFallSpeed: number;
+		hitJumpHeight: number;
+		hitJumpDistance: number;
 	};
 
 	// Uncomment if you load lib/Matter.js in index.html.

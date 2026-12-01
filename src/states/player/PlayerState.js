@@ -120,6 +120,9 @@ export default class PlayerState extends State {
 	 * @returns {void}
 	 */
 	changeToGroundState() {
+		if (!this.isActive) {
+			return;
+		}
 		const speed = Math.abs(this.player.velocity.x);
 		const machine = this.player.stateMachine;
 		let nextState = PlayerStateName.Walking;
@@ -202,6 +205,9 @@ export default class PlayerState extends State {
 		const steps = Math.max(1, Math.ceil(distance / 4));
 		for (let i = 0; i < steps; i++) {
 			this.moveAlongTerrain(dt / steps);
+			if (!this.isActive) {
+				break;
+			}
 		}
 	}
 
@@ -227,8 +233,12 @@ export default class PlayerState extends State {
 				map.width * map.tileSize - dimensions.x,
 			),
 		);
+		if (this.blockSpikeSides(previousX)) {
+			return;
+		}
 		if (position.x !== previousX) {
-			const leadingX = position.x + (velocity.x > 0 ? dimensions.x - 1 : 0);
+			const leadingX =
+				position.x + (position.x > previousX ? dimensions.x - 1 : 0);
 			const floor =
 				step > 0 ? this.findFloor(previousFeet - step, previousFeet) : null;
 			const footY = floor ?? previousFeet;
@@ -252,11 +262,30 @@ export default class PlayerState extends State {
 		}
 
 		const feet = position.y + dimensions.y;
-		const floor = this.findFloor(previousFeet - step, feet + step);
+		let floor = this.findFloor(previousFeet - step, feet + step);
+		let hitTop = false;
+		for (const spike of map.spikes) {
+			if (
+				position.x < spike.x + spike.width &&
+				position.x + dimensions.x > spike.x &&
+				previousFeet <= spike.y &&
+				feet >= spike.y &&
+				(floor === null || spike.y <= floor)
+			) {
+				hitTop =
+					spike.y === floor
+						? hitTop || spike.pointSide === "top"
+						: spike.pointSide === "top";
+				floor = spike.y;
+			}
+		}
 		if (floor !== null) {
 			position.y = floor - dimensions.y;
 			velocity.y = 0;
 			this.player.isOnGround = true;
+			if (hitTop) {
+				this.player.hurt();
+			}
 		} else if (step > 0) {
 			this.player.downhillTarget = map.getDownhillFloor(
 				previousX,
@@ -264,6 +293,43 @@ export default class PlayerState extends State {
 				previousFeet,
 			);
 		}
+	}
+
+	/**
+	 * Stops horizontal movement at either spike side while vertically overlapping.
+	 * @param {number} previousX Player X before horizontal movement.
+	 * @returns {boolean} Whether side contact triggered a hit.
+	 */
+	blockSpikeSides(previousX) {
+		const { position, dimensions, map, velocity } = this.player;
+		const requestedX = position.x;
+		let hitPoint = false;
+		for (const spike of map.spikes) {
+			if (
+				position.y >= spike.y + spike.height ||
+				position.y + dimensions.y <= spike.y
+			) {
+				continue;
+			}
+			const left = spike.x - dimensions.x;
+			const right = spike.x + spike.width;
+			if (previousX <= left && position.x >= left && requestedX > previousX) {
+				hitPoint =
+					(position.x === left && hitPoint) || spike.pointSide === "left";
+				position.x = left;
+			} else if (
+				previousX >= right &&
+				position.x <= right &&
+				requestedX < previousX
+			) {
+				hitPoint = false;
+				position.x = right;
+			}
+		}
+		if (position.x !== requestedX) {
+			velocity.x = 0;
+		}
+		return hitPoint && this.player.hurt(-1);
 	}
 
 	/**

@@ -4,6 +4,7 @@ import StateMachine from "@lib/StateMachine.js";
 import { sonicSpriteConfig } from "@src/config/config.js";
 import { CharacterName, PlayerStateName } from "@src/enums.js";
 import GameObject from "@src/GameObject.js";
+import PlayerHitState from "@src/states/player/PlayerHitState.js";
 import PlayerIdlingState from "@src/states/player/PlayerIdlingState.js";
 import PlayerJumpingState from "@src/states/player/PlayerJumpingState.js";
 import PlayerRunningState from "@src/states/player/PlayerRunningState.js";
@@ -20,8 +21,12 @@ export default class Sonic extends GameObject {
 	/** The sprite sheet draws characters facing left. */
 	facingRight = true;
 	isOnGround = false;
+
 	/** @type {number | null} Floor to reach while descending a steep slope face. */
 	downhillTarget = null;
+
+	//Used when player gets hurt by an enemy or spikes
+	invincibleTime = 0;
 
 	/**
 	 * @param {GameServices} services Game services.
@@ -47,6 +52,7 @@ export default class Sonic extends GameObject {
 			walk: new Animation(this.sprites.walk, 0.1),
 			run: new Animation(this.sprites.run, 0.08),
 			jump: new Animation(this.sprites.jump, 0.08),
+			hit: new Animation(this.sprites.hit, 0.2),
 			lookup: new Animation(this.sprites.lookup, 0.2),
 			duck: new Animation(this.sprites.duck, 0.2),
 		};
@@ -68,6 +74,12 @@ export default class Sonic extends GameObject {
 			PlayerStateName.Jumping,
 			new PlayerJumpingState(services, this),
 		);
+
+		this.stateMachine.add(
+			PlayerStateName.Hit,
+			new PlayerHitState(services, this),
+		);
+
 		this.stateMachine.add(
 			PlayerStateName.LookingUp,
 			new PlayerIdlingState(services, this, "lookup"),
@@ -94,6 +106,25 @@ export default class Sonic extends GameObject {
 	 */
 	update(dt) {
 		this.stateMachine.update(dt);
+		this.invincibleTime = Math.max(0, this.invincibleTime - dt);
+	}
+
+	/**
+	 * @param {number} [direction] Horizontal knockback direction.
+	 * @returns {boolean} Whether the hit was accepted.
+	 */
+	hurt(direction = this.facingRight ? -1 : 1) {
+		if (
+			this.invincibleTime > 0 ||
+			this.stateMachine.currentState ===
+				this.stateMachine.states.get(PlayerStateName.Hit)
+		) {
+			return false;
+		}
+
+		this.stateMachine.change(PlayerStateName.Hit);
+		this.velocity.x = direction * Math.abs(this.velocity.x);
+		return true;
 	}
 
 	/**
@@ -101,6 +132,14 @@ export default class Sonic extends GameObject {
 	 * @returns {void}
 	 */
 	render(context) {
+		//---Rendering flickering after a player gets hurt------
+		const hidden =
+			this.invincibleTime > 0 && Math.floor(this.invincibleTime * 10) % 2 === 0;
+		context.save();
+		if (hidden) context.globalAlpha = 0.3;
+		//-----------------------------------------------------
+
 		this.stateMachine.render(context);
+		context.restore();
 	}
 }

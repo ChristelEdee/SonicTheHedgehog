@@ -202,7 +202,6 @@ export const soundDefinitions = [
 	{
 		name: SoundName.Ring,
 		path: "./assets/sounds/SFX/ring.wav",
-		size: 2,
 		volume: 0.5,
 	},
 

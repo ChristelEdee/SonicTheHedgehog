@@ -14,9 +14,14 @@ export default class Tilemap {
 	/** @type {Ring[]} */
 	rings = [];
 	ringCount = 0;
+	/** @type {readonly Sprite[]} */
+	ringFrames = [];
 
 	/** @type {{ sprite: Sprite, x: number, y: number }[]} */
 	objectSprites = [];
+
+	/** @type {(CollisionRectangle & { pointSide: "top" | "left" })[]} */
+	spikes = [];
 
 	/**
 	 * Resolves Tiled IDs to tiles from the corresponding sprite sheets.
@@ -143,12 +148,12 @@ export default class Tilemap {
 
 		const spriteSheet = this.services.images.get(SpriteSheetsName.Objects2);
 		const sprites = Sprite.loadByConfig(spriteSheet, objectSpriteConfig);
+		this.ringFrames = sprites.ring;
 		const markers = {
 			"rings-box.png": sprites.monitor[0],
 			"invisibility-box.png": sprites.monitor[1],
 			"life-box.png": sprites.monitor[2],
 			"sign-frames.png": sprites.signs[0],
-			"objects-transparent.png": sprites.spikes[0],
 		};
 
 		for (const [index, gid] of placements.tiles.entries()) {
@@ -168,16 +173,43 @@ export default class Tilemap {
 			const x = (index % this.width) * this.tileWidth;
 			const y = Math.floor(index / this.width) * this.tileHeight;
 
-			if (source === "ring-frames.png") {
-				this.rings.push(new Ring(x, y, sprites.ring));
-			} else if (source === "objects-transparent.png" && id === 7) {
-				this.objectSprites.push({ sprite: sprites.spikes[3], x, y });
+			if (source === "objects-transparent.png" && (id === 0 || id === 7)) {
+				const sprite = sprites.spikes[id === 0 ? 0 : 3];
+				this.objectSprites.push({ sprite, x, y });
+				this.spikes.push({
+					x,
+					y,
+					width: sprite.width,
+					height: sprite.height,
+					pointSide: id === 0 ? "top" : "left",
+				});
+			} else if (source === "ring-frames.png") {
+				this.rings.push(new Ring(x, y, this.ringFrames));
 			} else if (id === 0 && source && Object.hasOwn(markers, source)) {
 				// Multi-tile objects spawn once, at their top-left marker.
 				const sprite = markers[/** @type {keyof typeof markers} */ (source)];
 				const offsetY = source === "sign-frames.png" ? -this.tileHeight : 0;
 				this.objectSprites.push({ sprite, x, y: y + offsetY });
 			}
+		}
+	}
+
+	/**
+	 * Scatters the entire ring count at Sonic's position.
+	 * @param {number} x World X.
+	 * @param {number} y World Y.
+	 */
+	scatterRings(x, y) {
+		const count = this.ringCount;
+		this.ringCount = 0;
+		for (let i = 0; i < count; i++) {
+			const ring = new Ring(x, y, this.ringFrames);
+			const angle = count === 1 ? 0 : (i / (count - 1) - 0.5) * 2.5;
+			const speed = 145 + (i % 4) * 18;
+			ring.lifespan = Ring.SCATTER_LIFESPAN;
+			ring.velocity.x = Math.sin(angle) * speed;
+			ring.velocity.y = -Math.cos(angle) * speed;
+			this.rings.push(ring);
 		}
 	}
 
@@ -195,18 +227,23 @@ export default class Tilemap {
 		};
 		for (const ring of this.rings) {
 			ring.update(dt);
-			ring.isCollected = isAABBCollision(playerBounds, {
-				x: ring.position.x,
-				y: ring.position.y,
-				width: ring.dimensions.x,
-				height: ring.dimensions.y,
-			});
+			ring.updateScatter(dt, this);
+			ring.isCollected =
+				ring.canCollect &&
+				isAABBCollision(playerBounds, {
+					x: ring.position.x,
+					y: ring.position.y,
+					width: ring.dimensions.x,
+					height: ring.dimensions.y,
+				});
 			if (ring.isCollected) {
 				this.ringCount++;
 				this.services.sounds.play(SoundName.Ring);
 			}
 		}
-		this.rings = this.rings.filter((ring) => !ring.isCollected);
+		this.rings = this.rings.filter(
+			(ring) => !ring.isCollected && ring.lifespan !== 0,
+		);
 	}
 
 	/**

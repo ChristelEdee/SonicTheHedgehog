@@ -11,7 +11,7 @@ export default class PlayerHitState extends PlayerState {
 	enter() {
 		this.player.isOnGround = false;
 		this.player.downhillTarget = null;
-		this.player.invincibleTime = 2;
+		this.player.invincibleTime = 3;
 
 		//Sonic gets a little knockback when he's hurt
 		this.player.velocity.x = getLaunchVelocity(PlayerSettings.hitJumpDistance);

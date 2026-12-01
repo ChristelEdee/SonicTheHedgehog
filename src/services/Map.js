@@ -18,6 +18,9 @@ export default class Tilemap {
 	/** @type {{ sprite: Sprite, x: number, y: number }[]} */
 	objectSprites = [];
 
+	/** @type {CollisionRectangle[]} */
+	spikes = [];
+
 	/**
 	 * Resolves Tiled IDs to tiles from the corresponding sprite sheets.
 	 * @param {GameServices} services Loaded game services.
@@ -148,7 +151,6 @@ export default class Tilemap {
 			"invisibility-box.png": sprites.monitor[1],
 			"life-box.png": sprites.monitor[2],
 			"sign-frames.png": sprites.signs[0],
-			"objects-transparent.png": sprites.spikes[0],
 		};
 
 		for (const [index, gid] of placements.tiles.entries()) {
@@ -168,10 +170,12 @@ export default class Tilemap {
 			const x = (index % this.width) * this.tileWidth;
 			const y = Math.floor(index / this.width) * this.tileHeight;
 
-			if (source === "ring-frames.png") {
+			if (source === "objects-transparent.png" && (id === 0 || id === 7)) {
+				const sprite = sprites.spikes[id === 0 ? 0 : 3];
+				this.objectSprites.push({ sprite, x, y });
+				this.spikes.push({ x, y, width: sprite.width, height: sprite.height });
+			} else if (source === "ring-frames.png") {
 				this.rings.push(new Ring(x, y, sprites.ring));
-			} else if (source === "objects-transparent.png" && id === 7) {
-				this.objectSprites.push({ sprite: sprites.spikes[3], x, y });
 			} else if (id === 0 && source && Object.hasOwn(markers, source)) {
 				// Multi-tile objects spawn once, at their top-left marker.
 				const sprite = markers[/** @type {keyof typeof markers} */ (source)];

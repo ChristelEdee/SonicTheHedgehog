@@ -227,8 +227,10 @@ export default class PlayerState extends State {
 				map.width * map.tileSize - dimensions.x,
 			),
 		);
+		this.blockSpikeSides(previousX);
 		if (position.x !== previousX) {
-			const leadingX = position.x + (velocity.x > 0 ? dimensions.x - 1 : 0);
+			const leadingX =
+				position.x + (position.x > previousX ? dimensions.x - 1 : 0);
 			const floor =
 				step > 0 ? this.findFloor(previousFeet - step, previousFeet) : null;
 			const footY = floor ?? previousFeet;
@@ -252,7 +254,17 @@ export default class PlayerState extends State {
 		}
 
 		const feet = position.y + dimensions.y;
-		const floor = this.findFloor(previousFeet - step, feet + step);
+		let floor = this.findFloor(previousFeet - step, feet + step);
+		for (const spike of map.spikes) {
+			if (
+				position.x < spike.x + spike.width &&
+				position.x + dimensions.x > spike.x &&
+				previousFeet <= spike.y &&
+				feet >= spike.y
+			) {
+				floor = floor === null ? spike.y : Math.min(floor, spike.y);
+			}
+		}
 		if (floor !== null) {
 			position.y = floor - dimensions.y;
 			velocity.y = 0;
@@ -263,6 +275,34 @@ export default class PlayerState extends State {
 				position.x,
 				previousFeet,
 			);
+		}
+	}
+
+	/**
+	 * Stops horizontal movement at either spike side while vertically overlapping.
+	 * @param {number} previousX Player X before horizontal movement.
+	 * @returns {void}
+	 */
+	blockSpikeSides(previousX) {
+		const { position, dimensions, map, velocity } = this.player;
+		const requestedX = position.x;
+		for (const spike of map.spikes) {
+			if (
+				position.y >= spike.y + spike.height ||
+				position.y + dimensions.y <= spike.y
+			) {
+				continue;
+			}
+			const left = spike.x - dimensions.x;
+			const right = spike.x + spike.width;
+			if (previousX <= left && position.x > left) {
+				position.x = left;
+			} else if (previousX >= right && position.x < right) {
+				position.x = right;
+			}
+		}
+		if (position.x !== requestedX) {
+			velocity.x = 0;
 		}
 	}
 

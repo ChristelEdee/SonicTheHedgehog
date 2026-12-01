@@ -1,7 +1,9 @@
+import { isAABBCollision } from "@lib/Collision.js";
 import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
+import { objectSpriteConfig } from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
-import { SpriteSheetsName, TileName } from "@src/enums.js";
+import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
 import Ring from "@src/objects/Ring.js";
 import Tile from "./Tile.js";
 
@@ -11,6 +13,10 @@ import Tile from "./Tile.js";
 export default class Tilemap {
 	/** @type {Ring[]} */
 	rings = [];
+	ringCount = 0;
+
+	/** @type {{ sprite: Sprite, x: number, y: number }[]} */
+	objectSprites = [];
 
 	/**
 	 * Resolves Tiled IDs to tiles from the corresponding sprite sheets.
@@ -118,29 +124,89 @@ export default class Tilemap {
 			}),
 		}));
 
-		this.initializeObjectTiles();
+		this.initializeObjectTiles(mapDefinition);
 	}
 
 	/**
-	 * Replaces object tiles with their game objects.
-	 *
+	 * Spawns game objects and sprites from the Tiled placement layer.
+	 * @param {MapDefinition} mapDefinition Level data.
 	 * @private
 	 * @returns {void}
 	 */
-	initializeObjectTiles() {
+	initializeObjectTiles(mapDefinition) {
+		const placements = mapDefinition.layers.find(
+			(layer) => layer.name === "objects",
+		);
+		if (!placements) {
+			return;
+		}
+
 		const spriteSheet = this.services.images.get(SpriteSheetsName.Objects2);
+		const sprites = Sprite.loadByConfig(spriteSheet, objectSpriteConfig);
+		const markers = {
+			"rings-box.png": sprites.monitor[0],
+			"invisibility-box.png": sprites.monitor[1],
+			"life-box.png": sprites.monitor[2],
+			"sign-frames.png": sprites.signs[0],
+			"objects-transparent.png": sprites.spikes[0],
+		};
 
-		for (let y = 0; y < this.height; y++) {
-			for (let x = 0; x < this.width; x++) {
-				const tileId = this.getTileAt(x, y)?.id;
-				const pixelX = x * this.tileSize;
-				const pixelY = y * this.tileSize;
+		for (const [index, gid] of placements.tiles.entries()) {
+			if (gid === 0) {
+				continue;
+			}
 
-				if (tileId === Tile.RING) {
-					this.rings.push(new Ring(pixelX, pixelY, spriteSheet));
-				}
+			const tileset = mapDefinition.tilesets.find(
+				({ firstGid, tileCount }) =>
+					gid >= firstGid && gid < firstGid + tileCount,
+			);
+			if (!tileset) {
+				continue;
+			}
+			const source = tileset.imageSource.split("/").pop();
+			const id = gid - tileset.firstGid;
+			const x = (index % this.width) * this.tileWidth;
+			const y = Math.floor(index / this.width) * this.tileHeight;
+
+			if (source === "ring-frames.png") {
+				this.rings.push(new Ring(x, y, sprites.ring));
+			} else if (source === "objects-transparent.png" && id === 7) {
+				this.objectSprites.push({ sprite: sprites.spikes[3], x, y });
+			} else if (id === 0 && source && Object.hasOwn(markers, source)) {
+				// Multi-tile objects spawn once, at their top-left marker.
+				const sprite = markers[/** @type {keyof typeof markers} */ (source)];
+				const offsetY = source === "sign-frames.png" ? -this.tileHeight : 0;
+				this.objectSprites.push({ sprite, x, y: y + offsetY });
 			}
 		}
+	}
+
+	/**
+	 * @param {number} dt Elapsed seconds.
+	 * @param {Player} player Sonic, after movement for this frame.
+	 * @returns {void}
+	 */
+	update(dt, player) {
+		const playerBounds = {
+			x: player.position.x,
+			y: player.position.y,
+			width: player.dimensions.x,
+			height: player.dimensions.y,
+		};
+		for (const ring of this.rings) {
+			ring.update(dt);
+			ring.isCollected = isAABBCollision(playerBounds, {
+				x: ring.position.x,
+				y: ring.position.y,
+				width: ring.dimensions.x,
+				height: ring.dimensions.y,
+			});
+			if (ring.isCollected) {
+				this.ringCount++;
+				this.services.sounds.play(SoundName.Ring);
+			}
+		}
+		this.rings = this.rings.filter((ring) => !ring.isCollected);
 	}
 
 	/**
@@ -159,6 +225,12 @@ export default class Tilemap {
 					);
 				}
 			}
+		}
+		for (const { sprite, x, y } of this.objectSprites) {
+			sprite.render(context, x, y);
+		}
+		for (const ring of this.rings) {
+			ring.render(context);
 		}
 	}
 

@@ -50,6 +50,9 @@ export default class PlayState extends State {
 		const { debug, input } = this.game;
 
 		this.player?.update(dt);
+		if (this.player) {
+			this.tileMap?.update(dt, this.player);
+		}
 		this.camera?.update();
 
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
@@ -76,5 +79,13 @@ export default class PlayState extends State {
 		this.tileMap.render(context);
 		this.player.render(context);
 		this.camera.resetTransform(context);
+
+		context.save();
+		context.fillStyle = "#fff";
+		context.font = "12px Joystix, monospace";
+		context.textAlign = "left";
+		context.textBaseline = "top";
+		context.fillText(`RINGS ${this.tileMap.ringCount}`, 8, 8);
+		context.restore();
 	}
 }

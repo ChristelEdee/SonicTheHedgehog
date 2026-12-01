@@ -20,8 +20,8 @@ export default class Tilemap {
 	/** @type {{ sprite: Sprite, x: number, y: number }[]} */
 	objectSprites = [];
 
-	/** @type {(CollisionRectangle & { pointSide: "top" | "left" })[]} */
-	spikes = [];
+	/** @type {(CollisionRectangle & { pointSide?: "top" | "left" })[]} Represents the spikes and powerups */
+	solidObjects = [];
 
 	/**
 	 * Resolves Tiled IDs to tiles from the corresponding sprite sheets.
@@ -41,7 +41,7 @@ export default class Tilemap {
 		const tileLayers = mapDefinition.layers.filter(
 			(layer) => layer.name !== "objects",
 		);
-		/** @type {Map<number, { firstGid: number, sprites: Sprite[], name: string }>} */
+		/** @type {Map<number, { firstGid: number, sprites: Sprite[], name: string, columns: number }>} */
 		const sheetsByGid = new Map();
 
 		for (const tileset of mapDefinition.tilesets) {
@@ -61,6 +61,7 @@ export default class Tilemap {
 				firstGid: tileset.firstGid,
 				sprites,
 				name: definition.name,
+				columns: tileset.columns,
 			};
 			for (let id = 0; id < tileset.tileCount; id++) {
 				sheetsByGid.set(sheet.firstGid + id, sheet);
@@ -69,7 +70,7 @@ export default class Tilemap {
 
 		this.layers = tileLayers.map(({ name, tiles }) => ({
 			name,
-			tiles: tiles.map((gid) => {
+			tiles: tiles.map((gid, index) => {
 				if (gid === 0) {
 					return null;
 				}
@@ -94,11 +95,21 @@ export default class Tilemap {
 						sheet.name === TileName.HopWithBackground ||
 						sheet.name === TileName.TwoHops;
 					const depth = band ? band[2] - y : this.tileHeight;
+					// A step wall needs its grass cap directly above it in this placement.
+					// Reused dirt tiles behind the lower path are scenery.
+					const heightInRows = -depth / this.tileHeight;
+					const capIndex = index - heightInRows * this.width;
+					const hasStepWall =
+						isStep &&
+						band !== undefined &&
+						band[0] > 0 &&
+						depth <= 0 &&
+						tiles[capIndex] === gid - heightInRows * sheet.columns;
 					return new Tile(
 						id,
 						sheet.sprites,
 						hasSurface ? { left: 0, right: 0 } : undefined,
-						isStep && depth <= 0 ? { left: depth, right: depth } : undefined,
+						hasStepWall ? { left: depth, right: depth } : undefined,
 					);
 				}
 
@@ -176,7 +187,7 @@ export default class Tilemap {
 			if (source === "objects-transparent.png" && (id === 0 || id === 7)) {
 				const sprite = sprites.spikes[id === 0 ? 0 : 3];
 				this.objectSprites.push({ sprite, x, y });
-				this.spikes.push({
+				this.solidObjects.push({
 					x,
 					y,
 					width: sprite.width,
@@ -190,6 +201,14 @@ export default class Tilemap {
 				const sprite = markers[/** @type {keyof typeof markers} */ (source)];
 				const offsetY = source === "sign-frames.png" ? -this.tileHeight : 0;
 				this.objectSprites.push({ sprite, x, y: y + offsetY });
+				if (source !== "sign-frames.png") {
+					this.solidObjects.push({
+						x,
+						y,
+						width: sprite.width,
+						height: sprite.height,
+					});
+				}
 			}
 		}
 	}

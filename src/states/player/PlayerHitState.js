@@ -13,11 +13,18 @@ export default class PlayerHitState extends PlayerState {
 		this.player.downhillTarget = null;
 		this.player.invincibleTime = 3;
 
-		//Sonic gets a little knockback when he's hurt
+		//Sonic gets a little knockback when he's hurt and loses all of his rings:
 		this.player.velocity.x = getLaunchVelocity(PlayerSettings.hitJumpDistance);
 		this.player.velocity.y = getLaunchVelocity(PlayerSettings.hitJumpHeight);
 
-		this.game.sounds.play(SoundName.RingLoss);
+		if (this.player.map.ringCount > 0) {
+			this.player.map.scatterRings(
+				this.player.position.x,
+				this.player.position.y,
+			);
+			this.game.sounds.play(SoundName.RingLoss);
+		}
+
 		this.animation = this.player.getAnimation("hit");
 		this.animation.refresh();
 	}

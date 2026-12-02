@@ -3,12 +3,7 @@ import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
 import { objectSpriteConfig } from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
-import {
-	MusicName,
-	SoundName,
-	SpriteSheetsName,
-	TileName,
-} from "@src/enums.js";
+import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
 import Powerup from "@src/objects/Powerup.js";
 import Ring from "@src/objects/Ring.js";
 import Tile from "./Tile.js";

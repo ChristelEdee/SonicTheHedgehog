@@ -43,21 +43,24 @@ export default class Enemy extends GameObject {
 	}
 
 	/**
-	 * Resolves a stomp or contact damage.
+	 * Resolves a stomp, powered-up contact, or damage to Sonic.
 	 *
 	 * @param {Player} player Sonic touching the enemy.
 	 * @returns {boolean} Whether the enemy was defeated.
 	 */
 	onCollideWithPlayer(player) {
-		// A stomp is a falling player whose feet were above the motobug last
+		// A stomp is a falling player whose feet were above the enemy last
 		// frame. Comparing against last frame works at any fall speed, unlike
 		// checking how deep the feet are now.
 		const isStomp =
 			player.velocity.y > 0 && player.previousBottom <= this.getHitbox().y;
 
-		if (isStomp) {
+		if (player.isInvincible || isStomp) {
+			if (!this.takeDamage()) {
+				return false;
+			}
 			player.map.services.sounds.play(SoundName.BadnikDeath);
-			return this.takeDamage();
+			return true;
 		}
 		player.hurt();
 		return false;

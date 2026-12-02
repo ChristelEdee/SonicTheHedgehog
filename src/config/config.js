@@ -43,7 +43,6 @@ export const sonicSpriteConfig = {
 	death: [{ x: 424, y: 442, width: 48, height: 42 }],
 	lookup: [{ x: 8, y: 356, width: 32, height: 42 }],
 	duck: [{ x: 184, y: 280, width: 32, height: 32 }],
-
 };
 
 // The last break frame keeps only the casing, after the reward icon clears.

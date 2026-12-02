@@ -78,7 +78,7 @@ declare global {
 		readonly run: SpriteAnimation;
 		readonly jump: SpriteAnimation;
 		readonly hit: SpriteAnimation;
-		//readonly death: SpriteAnimation;
+		readonly death: SpriteAnimation;
 		readonly lookup: SpriteAnimation;
 		readonly duck: SpriteAnimation;
 	};

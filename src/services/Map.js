@@ -1,7 +1,7 @@
 import { isAABBCollision } from "@lib/Collision.js";
 import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
-import { objectSpriteConfig } from "@src/config/config.js";
+import { enemySpriteConfig, objectSpriteConfig } from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
 import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
 import Powerup from "@src/objects/Powerup.js";
@@ -53,7 +53,7 @@ export default class Tilemap {
 
 		// Gameplay objects use this layer as placement data for their own sprites.
 		const tileLayers = mapDefinition.layers.filter(
-			(layer) => layer.name !== "objects",
+			(layer) => layer.name !== "objects" && layer.name !== "enemies",
 		);
 		/** @type {Map<number, { firstGid: number, sprites: Sprite[], name: string, columns: number }>} */
 		const sheetsByGid = new Map();
@@ -155,6 +155,48 @@ export default class Tilemap {
 		}));
 
 		this.initializeObjectTiles(mapDefinition);
+		this.initializeEnemyTiles(mapDefinition);
+	}
+
+	/**
+	 * Draws one static enemy for each top-left marker in the enemies layer.
+	 * @param {MapDefinition} mapDefinition Level data.
+	 * @private
+	 */
+	initializeEnemyTiles(mapDefinition) {
+		const placements = mapDefinition.layers.find(
+			({ name }) => name === "enemies",
+		);
+		if (!placements) {
+			return;
+		}
+
+		const sprites = Sprite.loadByConfig(
+			this.services.images.get(SpriteSheetsName.Badniks),
+			enemySpriteConfig,
+		);
+		const motobugGid = mapDefinition.tilesets.find(({ imageSource }) =>
+			imageSource.endsWith("/motobug.png"),
+		)?.firstGid;
+		const crabmeatGid = mapDefinition.tilesets.find(({ imageSource }) =>
+			imageSource.endsWith("/crabmeat.png"),
+		)?.firstGid;
+
+		for (const [index, gid] of placements.tiles.entries()) {
+			const sprite =
+				gid === motobugGid
+					? sprites.motobug[0]
+					: gid === crabmeatGid
+						? sprites.crabmeat[0]
+						: undefined;
+			if (sprite) {
+				const x = (index % this.width) * this.tileWidth;
+				const y =
+					(Math.floor(index / this.width) + 2) * this.tileHeight -
+					sprite.height;
+				this.objectSprites.push({ sprite, x, y });
+			}
+		}
 	}
 
 	/**

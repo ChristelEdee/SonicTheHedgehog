@@ -3,7 +3,7 @@ import State from "@lib/State.js";
 import { DEBUG_TOGGLE_KEY, objectSpriteConfig } from "@src/config/config.js";
 import { map } from "@src/config/map.js";
 import Sonic from "@src/entities/Sonic.js";
-import { SpriteSheetsName } from "@src/enums.js";
+import { MusicName, SpriteSheetsName } from "@src/enums.js";
 import Camera from "@src/services/Camera.js";
 import Tilemap from "@src/services/Map.js";
 
@@ -27,6 +27,8 @@ export default class PlayState extends State {
 	 */
 	enter(props) {
 		super.enter(props);
+
+		this.game.sounds.play(MusicName.GreenHillZone);
 
 		const canvas = this.game.canvas;
 		const { x, y, width, height } = objectSpriteConfig.lifeIcon[0];

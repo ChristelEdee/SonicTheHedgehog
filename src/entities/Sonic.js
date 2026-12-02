@@ -141,7 +141,7 @@ export default class Sonic extends GameObject {
 		//Handling the end of invincibility
 		if (!this.isInvincible || this.invincibilityPowerupTime <= 0) {
 			this.services.sounds.stop(MusicName.Invincibile);
-			//this.services.sounds.play(MusicName.GreenHillZone);
+			this.services.sounds.play(MusicName.GreenHillZone);
 		}
 	}
 
@@ -149,7 +149,7 @@ export default class Sonic extends GameObject {
 	activateInvincibility() {
 		this.invincibilityPowerupTime = 10;
 
-		//this.services.sounds.pause(MusicName.GreenHillZone);
+		this.services.sounds.stop(MusicName.GreenHillZone);
 		this.services.sounds.play(MusicName.Invincibile);
 
 		this.sparkles.refresh();

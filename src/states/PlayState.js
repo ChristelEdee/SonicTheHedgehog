@@ -64,10 +64,22 @@ export default class PlayState extends State {
 		const { debug, input } = this.game;
 
 		this.player?.update(dt);
-		if (this.player) {
+		if (this.player?.isDead && this.camera) {
+			// Wait until the entire death sprite is below the current view.
+			const frame = this.player.getAnimation("death").getCurrentFrame();
+			const spriteTop =
+				this.player.position.y + this.player.dimensions.y - frame.height;
+			if (spriteTop >= this.camera.y + this.camera.viewportHeight + 1) {
+				this.player.respawn(map.spawn.x, map.spawn.y);
+				this.camera.snapToPlayer();
+				this.game.sounds.play(MusicName.GreenHillZone);
+			}
+		} else if (this.player) {
 			this.tileMap?.update(dt, this.player);
+			if (!this.player.isDead) {
+				this.camera?.update(dt);
+			}
 		}
-		this.camera?.update(dt);
 
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);

@@ -6,9 +6,11 @@ import {
 	CharacterName,
 	MusicName,
 	PlayerStateName,
+	SoundName,
 	SpriteSheetsName,
 } from "@src/enums.js";
 import GameObject from "@src/GameObject.js";
+import PlayerDeathState from "@src/states/player/PlayerDeathState.js";
 import PlayerHitState from "@src/states/player/PlayerHitState.js";
 import PlayerIdlingState from "@src/states/player/PlayerIdlingState.js";
 import PlayerJumpingState from "@src/states/player/PlayerJumpingState.js";
@@ -103,6 +105,11 @@ export default class Sonic extends GameObject {
 		);
 
 		this.stateMachine.add(
+			PlayerStateName.Death,
+			new PlayerDeathState(services, this),
+		);
+
+		this.stateMachine.add(
 			PlayerStateName.LookingUp,
 			new PlayerIdlingState(services, this, "lookup"),
 		);
@@ -162,6 +169,7 @@ export default class Sonic extends GameObject {
 	 */
 	hurt(direction = this.facingRight ? -1 : 1) {
 		if (
+			this.isDead ||
 			this.invincibleTime > 0 ||
 			this.isInvincible ||
 			this.stateMachine.currentState ===
@@ -170,9 +178,39 @@ export default class Sonic extends GameObject {
 			return false;
 		}
 
+		if (this.map.ringCount <= 0) {
+			this.stateMachine.change(PlayerStateName.Death);
+			return true;
+		}
+
 		this.stateMachine.change(PlayerStateName.Hit);
 		this.velocity.x = direction * Math.abs(this.velocity.x);
 		return true;
+	}
+
+	/** @returns {boolean} Whether Sonic is in his death state. */
+	get isDead() {
+		return (
+			this.stateMachine.currentState ===
+			this.stateMachine.states.get(PlayerStateName.Death)
+		);
+	}
+
+	/**
+	 * @param {number} x Spawn X.
+	 * @param {number} y Spawn Y.
+	 */
+	respawn(x, y) {
+		//Music comes back
+		this.map.services.sounds.play(MusicName.GreenHillZone);
+
+		this.position.x = x;
+		this.position.y = y;
+		this.previousBottom = y + this.dimensions.y;
+		this.velocity.x = 0;
+		this.velocity.y = 0;
+		this.facingRight = true;
+		this.stateMachine.change(PlayerStateName.Idling);
 	}
 
 	/**

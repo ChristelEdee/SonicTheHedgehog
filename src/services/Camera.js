@@ -29,6 +29,13 @@ export default class Camera {
 
 		// Top-left corner of the view, in world pixels.
 		this.x = 0;
+		this.y = 0;
+		this.snapToPlayer();
+	}
+
+	/** Immediately restores the opening framing after a respawn. */
+	snapToPlayer() {
+		const { player, viewportHeight } = this;
 		this.y =
 			player.position.y +
 			player.dimensions.y / 2 -

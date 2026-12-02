@@ -31,6 +31,9 @@ export default class Tilemap {
 	/** @type {Powerup[]} */
 	lifePowerups = [];
 
+	/** @type {Powerup[]} */
+	invincibilityPowerups = [];
+
 	/** @type {(CollisionRectangle & { pointSide?: "top" | "left", onJumpLand?: () => void })[]} */
 	solidObjects = [];
 
@@ -225,7 +228,12 @@ export default class Tilemap {
 					);
 					break;
 				case "invisibility-box.png":
-					this.spawnStaticMonitor(x, y, sprites.monitor[1]);
+					this.spawnInvincibilityMonitor(
+						x,
+						y,
+						sprites.monitor[1],
+						sprites.invincibilityMonitorBreak,
+					);
 					break;
 				case "life-box.png":
 					this.spawnLifeMonitor(
@@ -246,22 +254,22 @@ export default class Tilemap {
 		}
 	}
 
-	/**
-	 * Adds the sprite and collision bounds for an inactive monitor.
-	 * @param {number} x World X.
-	 * @param {number} y World Y.
-	 * @param {Sprite} sprite Monitor sprite.
-	 * @private
-	 */
-	spawnStaticMonitor(x, y, sprite) {
-		this.objectSprites.push({ sprite, x, y });
-		this.solidObjects.push({
-			x,
-			y,
-			width: sprite.width,
-			height: sprite.height,
-		});
-	}
+	// /**
+	//  * Adds the sprite and collision bounds for an inactive monitor.
+	//  * @param {number} x World X.
+	//  * @param {number} y World Y.
+	//  * @param {Sprite} sprite Monitor sprite.
+	//  * @private
+	//  */
+	// spawnStaticMonitor(x, y, sprite) {
+	// 	this.objectSprites.push({ sprite, x, y });
+	// 	this.solidObjects.push({
+	// 		x,
+	// 		y,
+	// 		width: sprite.width,
+	// 		height: sprite.height,
+	// 	});
+	// }
 
 	/**
 	 * Adds a ring monitor and registers its jump landing reward.
@@ -282,6 +290,31 @@ export default class Tilemap {
 			onJumpLand: () => {
 				if (monitor.breakOpen()) {
 					this.ringCount += 10;
+					this.services.sounds.play(SoundName.Powerup);
+				}
+			},
+		});
+	}
+
+	/**
+	 * Adds a ring monitor and registers its jump landing reward.
+	 * @param {number} x World X.
+	 * @param {number} y World Y.
+	 * @param {Sprite} intact Monitor sprite.
+	 * @param {readonly Sprite[]} breakFrames Break animation frames.
+	 * @private
+	 */
+	spawnInvincibilityMonitor(x, y, intact, breakFrames) {
+		const monitor = new Powerup(x, y, intact, breakFrames);
+		this.invincibilityPowerups.push(monitor);
+		this.solidObjects.push({
+			x,
+			y,
+			width: monitor.dimensions.x,
+			height: monitor.dimensions.y,
+			onJumpLand: () => {
+				if (monitor.breakOpen()) {
+					console.log("INVINCBLE!!");
 					this.services.sounds.play(SoundName.Powerup);
 				}
 			},
@@ -345,6 +378,9 @@ export default class Tilemap {
 		for (const monitor of this.lifePowerups) {
 			monitor.update(dt);
 		}
+		for (const monitor of this.invincibilityPowerups) {
+			monitor.update(dt);
+		}
 
 		// ---- PLAYER BOUNDS ------
 		const playerBounds = {
@@ -404,6 +440,9 @@ export default class Tilemap {
 			monitor.render(context);
 		}
 		for (const monitor of this.lifePowerups) {
+			monitor.render(context);
+		}
+		for (const monitor of this.invincibilityPowerups) {
 			monitor.render(context);
 		}
 	}

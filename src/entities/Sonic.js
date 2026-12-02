@@ -67,6 +67,7 @@ export default class Sonic extends GameObject {
 			run: new Animation(this.sprites.run, 0.08),
 			jump: new Animation(this.sprites.jump, 0.08),
 			hit: new Animation(this.sprites.hit, 0.2),
+			death: new Animation(this.sprites.death, 0.2),
 			lookup: new Animation(this.sprites.lookup, 0.2),
 			duck: new Animation(this.sprites.duck, 0.2),
 		};

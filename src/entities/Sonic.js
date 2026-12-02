@@ -50,6 +50,7 @@ export default class Sonic extends GameObject {
 	 */
 	constructor(services, x, y, map, character = CharacterName.Sonic) {
 		super(x, y, 16, Sonic.HEIGHT);
+		this.previousBottom = y + Sonic.HEIGHT;
 		this.services = services;
 		this.map = map;
 		this.character = character;
@@ -125,6 +126,7 @@ export default class Sonic extends GameObject {
 	 * @returns {void}
 	 */
 	update(dt) {
+		this.previousBottom = this.position.y + this.dimensions.y;
 		this.stateMachine.update(dt);
 		this.invincibleTime = Math.max(0, this.invincibleTime - dt);
 

@@ -3,6 +3,7 @@ import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
 import { enemySpriteConfig, objectSpriteConfig } from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
+import Motobug from "@src/entities/enemies/Motobug.js";
 import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
 import Powerup from "@src/objects/Powerup.js";
 import Ring from "@src/objects/Ring.js";
@@ -24,6 +25,9 @@ export default class Tilemap {
 
 	/** @type {{ sprite: Sprite, x: number, y: number }[]} */
 	objectSprites = [];
+
+	/** @type {Motobug[]} */
+	motobugs = [];
 
 	/** @type {Powerup[]} */
 	ringPowerups = [];
@@ -159,7 +163,7 @@ export default class Tilemap {
 	}
 
 	/**
-	 * Draws one static enemy for each top-left marker in the enemies layer.
+	 * Creates one enemy for each top-left marker in the enemies layer.
 	 * @param {MapDefinition} mapDefinition Level data.
 	 * @private
 	 */
@@ -194,7 +198,11 @@ export default class Tilemap {
 				const y =
 					(Math.floor(index / this.width) + 2) * this.tileHeight -
 					sprite.height;
-				this.objectSprites.push({ sprite, x, y });
+				if (gid === motobugGid) {
+					this.motobugs.push(new Motobug(x, y, sprites.motobug, this));
+				} else {
+					this.objectSprites.push({ sprite, x, y });
+				}
 			}
 		}
 	}
@@ -414,6 +422,17 @@ export default class Tilemap {
 			width: player.dimensions.x,
 			height: player.dimensions.y,
 		};
+		for (const motobug of this.motobugs) {
+			motobug.update(dt);
+			if (
+				!motobug.isDefeated &&
+				isAABBCollision(playerBounds, motobug.getHitbox())
+			) {
+				if (motobug.onCollideWithPlayer(player)) {
+					this.services.sounds.play(SoundName.BadnikDeath);
+				}
+			}
+		}
 
 		// ---- RINGS -----
 		for (const ring of this.rings) {
@@ -457,6 +476,9 @@ export default class Tilemap {
 		}
 		for (const { sprite, x, y } of this.objectSprites) {
 			sprite.render(context, x, y);
+		}
+		for (const motobug of this.motobugs) {
+			motobug.render(context);
 		}
 		for (const ring of this.rings) {
 			ring.render(context);

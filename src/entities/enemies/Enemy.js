@@ -3,7 +3,7 @@ import GameObject from "@src/GameObject.js";
 
 /** Shared animation, collision bounds, and defeat handling for Badniks. */
 export default class Enemy extends GameObject {
-	flipX = false;
+	flipDirection = false;
 	isDefeated = false;
 
 	/**
@@ -19,7 +19,7 @@ export default class Enemy extends GameObject {
 	}
 
 	/** @returns {CollisionRectangle} Hitbox in world coordinates. */
-	getBounds() {
+	getHitbox() {
 		return {
 			x: this.position.x,
 			y: this.position.y,
@@ -35,6 +35,7 @@ export default class Enemy extends GameObject {
 		if (this.isDefeated) {
 			return false;
 		}
+
 		this.isDefeated = true;
 		return true;
 	}
@@ -56,7 +57,7 @@ export default class Enemy extends GameObject {
 		const feetY = Math.round(this.position.y + this.dimensions.y);
 		context.save();
 		context.translate(centerX, feetY);
-		if (this.flipX) {
+		if (this.flipDirection) {
 			context.scale(-1, 1);
 		}
 		frame.render(context, -frame.width / 2, -frame.height);

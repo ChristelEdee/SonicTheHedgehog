@@ -9,7 +9,7 @@ import { TILE_SIZE } from "./config.js";
 export const PlayerSettings = {
 	walkSpeed: 12,
 	runSpeed: 15,
-	acceleration: 4.5,
+	acceleration: 6.5,
 	deceleration: 14,
 	turnDeceleration: 36,
 	jumpHeight: 9,

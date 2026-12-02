@@ -53,6 +53,7 @@ export const MusicName = {
 	TitleScreen: "title-screen",
 	InstructionsScreen: "instructions-screen",
 	GreenHillZone: "green-hill-zone",
+	Invincibile: "invincible",
 	Robotnik: "robotnik",
 	ZoneClear: "zone-clear",
 	Victory: "victory",

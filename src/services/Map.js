@@ -4,6 +4,7 @@ import { imageDefinitions } from "@src/assets.js";
 import { objectSpriteConfig } from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
 import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
+import Powerup from "@src/objects/Powerup.js";
 import Ring from "@src/objects/Ring.js";
 import Tile from "./Tile.js";
 
@@ -14,14 +15,27 @@ export default class Tilemap {
 	/** @type {Ring[]} */
 	rings = [];
 	ringCount = 0;
+
+	/** Sonic's lives */
+	lifeCount = 1;
+
 	/** @type {readonly Sprite[]} */
 	ringFrames = [];
 
 	/** @type {{ sprite: Sprite, x: number, y: number }[]} */
 	objectSprites = [];
 
-	/** @type {(CollisionRectangle & { pointSide: "top" | "left" })[]} */
-	spikes = [];
+	/** @type {Powerup[]} */
+	ringPowerups = [];
+
+	/** @type {Powerup[]} */
+	lifePowerups = [];
+
+	/** @type {Powerup[]} */
+	invincibilityPowerups = [];
+
+	/** @type {(CollisionRectangle & { pointSide?: "top" | "left", onJumpLand?: (player: Player) => void })[]} */
+	solidObjects = [];
 
 	/**
 	 * Resolves Tiled IDs to tiles from the corresponding sprite sheets.
@@ -41,7 +55,7 @@ export default class Tilemap {
 		const tileLayers = mapDefinition.layers.filter(
 			(layer) => layer.name !== "objects",
 		);
-		/** @type {Map<number, { firstGid: number, sprites: Sprite[], name: string }>} */
+		/** @type {Map<number, { firstGid: number, sprites: Sprite[], name: string, columns: number }>} */
 		const sheetsByGid = new Map();
 
 		for (const tileset of mapDefinition.tilesets) {
@@ -61,6 +75,7 @@ export default class Tilemap {
 				firstGid: tileset.firstGid,
 				sprites,
 				name: definition.name,
+				columns: tileset.columns,
 			};
 			for (let id = 0; id < tileset.tileCount; id++) {
 				sheetsByGid.set(sheet.firstGid + id, sheet);
@@ -69,7 +84,7 @@ export default class Tilemap {
 
 		this.layers = tileLayers.map(({ name, tiles }) => ({
 			name,
-			tiles: tiles.map((gid) => {
+			tiles: tiles.map((gid, index) => {
 				if (gid === 0) {
 					return null;
 				}
@@ -94,11 +109,21 @@ export default class Tilemap {
 						sheet.name === TileName.HopWithBackground ||
 						sheet.name === TileName.TwoHops;
 					const depth = band ? band[2] - y : this.tileHeight;
+					// A step wall needs its grass cap directly above it in this placement.
+					// Reused dirt tiles behind the lower path are scenery.
+					const heightInRows = -depth / this.tileHeight;
+					const capIndex = index - heightInRows * this.width;
+					const hasStepWall =
+						isStep &&
+						band !== undefined &&
+						band[0] > 0 &&
+						depth <= 0 &&
+						tiles[capIndex] === gid - heightInRows * sheet.columns;
 					return new Tile(
 						id,
 						sheet.sprites,
 						hasSurface ? { left: 0, right: 0 } : undefined,
-						isStep && depth <= 0 ? { left: depth, right: depth } : undefined,
+						hasStepWall ? { left: depth, right: depth } : undefined,
 					);
 				}
 
@@ -149,13 +174,6 @@ export default class Tilemap {
 		const spriteSheet = this.services.images.get(SpriteSheetsName.Objects2);
 		const sprites = Sprite.loadByConfig(spriteSheet, objectSpriteConfig);
 		this.ringFrames = sprites.ring;
-		const markers = {
-			"rings-box.png": sprites.monitor[0],
-			"invisibility-box.png": sprites.monitor[1],
-			"life-box.png": sprites.monitor[2],
-			"sign-frames.png": sprites.signs[0],
-		};
-
 		for (const [index, gid] of placements.tiles.entries()) {
 			if (gid === 0) {
 				continue;
@@ -168,30 +186,147 @@ export default class Tilemap {
 			if (!tileset) {
 				continue;
 			}
-			const source = tileset.imageSource.split("/").pop();
+			const source = tileset.imageSource.split("/").pop() ?? "";
 			const id = gid - tileset.firstGid;
 			const x = (index % this.width) * this.tileWidth;
 			const y = Math.floor(index / this.width) * this.tileHeight;
+			this.spawnObjectTile(source, id, x, y, sprites);
+		}
+	}
 
-			if (source === "objects-transparent.png" && (id === 0 || id === 7)) {
-				const sprite = sprites.spikes[id === 0 ? 0 : 3];
-				this.objectSprites.push({ sprite, x, y });
-				this.spikes.push({
-					x,
-					y,
-					width: sprite.width,
-					height: sprite.height,
-					pointSide: id === 0 ? "top" : "left",
-				});
-			} else if (source === "ring-frames.png") {
-				this.rings.push(new Ring(x, y, this.ringFrames));
-			} else if (id === 0 && source && Object.hasOwn(markers, source)) {
-				// Multi-tile objects spawn once, at their top-left marker.
-				const sprite = markers[/** @type {keyof typeof markers} */ (source)];
-				const offsetY = source === "sign-frames.png" ? -this.tileHeight : 0;
-				this.objectSprites.push({ sprite, x, y: y + offsetY });
+	/**
+	 * Spawns the object represented by one placement marker.
+	 * @param {string} source Tileset filename.
+	 * @param {number} id Local tile ID.
+	 * @param {number} x World X.
+	 * @param {number} y World Y.
+	 * @param {ReturnType<typeof Sprite.loadByConfig>} sprites Object sprites.
+	 * @private
+	 */
+	spawnObjectTile(source, id, x, y, sprites) {
+		if (source === "ring-frames.png") {
+			this.rings.push(new Ring(x, y, this.ringFrames));
+		} else if (source === "objects-transparent.png" && (id === 0 || id === 7)) {
+			const sprite = sprites.spikes[id === 0 ? 0 : 3];
+			this.objectSprites.push({ sprite, x, y });
+			this.solidObjects.push({
+				x,
+				y,
+				width: sprite.width,
+				height: sprite.height,
+				pointSide: id === 0 ? "top" : "left",
+			});
+		} else if (id === 0) {
+			// Multi-tile objects spawn once, at their top-left marker.
+			switch (source) {
+				case "rings-box.png":
+					this.spawnRingMonitor(
+						x,
+						y,
+						sprites.monitor[0],
+						sprites.ringMonitorBreak,
+					);
+					break;
+				case "invisibility-box.png":
+					this.spawnInvincibilityMonitor(
+						x,
+						y,
+						sprites.monitor[1],
+						sprites.invincibilityMonitorBreak,
+					);
+					break;
+				case "life-box.png":
+					this.spawnLifeMonitor(
+						x,
+						y,
+						sprites.monitor[2],
+						sprites.lifeMonitorBreak,
+					);
+					break;
+				case "sign-frames.png":
+					this.objectSprites.push({
+						sprite: sprites.signs[0],
+						x,
+						y: y - this.tileHeight,
+					});
+					break;
 			}
 		}
+	}
+
+	/**
+	 * Adds a ring monitor and registers its jump landing reward.
+	 * @param {number} x World X.
+	 * @param {number} y World Y.
+	 * @param {Sprite} intact Monitor sprite.
+	 * @param {readonly Sprite[]} breakFrames Break animation frames.
+	 * @private
+	 */
+	spawnRingMonitor(x, y, intact, breakFrames) {
+		const monitor = new Powerup(x, y, intact, breakFrames);
+		this.ringPowerups.push(monitor);
+		this.solidObjects.push({
+			x,
+			y,
+			width: monitor.dimensions.x,
+			height: monitor.dimensions.y,
+			onJumpLand: () => {
+				if (monitor.breakOpen()) {
+					this.ringCount += 10;
+					this.services.sounds.play(SoundName.Powerup);
+				}
+			},
+		});
+	}
+
+	/**
+	 * Adds a ring monitor and registers its jump landing reward.
+	 * @param {number} x World X.
+	 * @param {number} y World Y.
+	 * @param {Sprite} intact Monitor sprite.
+	 * @param {readonly Sprite[]} breakFrames Break animation frames.
+	 * @private
+	 */
+	spawnInvincibilityMonitor(x, y, intact, breakFrames) {
+		const monitor = new Powerup(x, y, intact, breakFrames);
+		this.invincibilityPowerups.push(monitor);
+		this.solidObjects.push({
+			x,
+			y,
+			width: monitor.dimensions.x,
+			height: monitor.dimensions.y,
+			onJumpLand: (player) => {
+				if (monitor.breakOpen()) {
+					player.activateInvincibility();
+					this.services.sounds.play(SoundName.Powerup);
+				}
+			},
+		});
+	}
+
+	/**
+	 * Adds a life monitor and registers its jump landing reward.
+	 * @param {number} x
+	 * @param {number} y
+	 * @param {Sprite} intact Monitor sprite
+	 * @param {readonly Sprite[]} breakFrames
+	 */
+	spawnLifeMonitor(x, y, intact, breakFrames) {
+		const monitor = new Powerup(x, y, intact, breakFrames);
+		this.lifePowerups.push(monitor);
+		this.solidObjects.push({
+			x,
+			y,
+			width: monitor.dimensions.x,
+			height: monitor.dimensions.y,
+			onJumpLand: () => {
+				if (monitor.breakOpen()) {
+					this.lifeCount += 1;
+					console.log(this.lifeCount);
+					this.services.sounds.play(SoundName.Powerup);
+				}
+			},
+		});
 	}
 
 	/**
@@ -219,12 +354,26 @@ export default class Tilemap {
 	 * @returns {void}
 	 */
 	update(dt, player) {
+		//---- MONITORS ----
+		for (const monitor of this.ringPowerups) {
+			monitor.update(dt);
+		}
+		for (const monitor of this.lifePowerups) {
+			monitor.update(dt);
+		}
+		for (const monitor of this.invincibilityPowerups) {
+			monitor.update(dt);
+		}
+
+		// ---- PLAYER BOUNDS ------
 		const playerBounds = {
 			x: player.position.x,
 			y: player.position.y,
 			width: player.dimensions.x,
 			height: player.dimensions.y,
 		};
+
+		// ---- RINGS -----
 		for (const ring of this.rings) {
 			ring.update(dt);
 			ring.updateScatter(dt, this);
@@ -241,6 +390,7 @@ export default class Tilemap {
 				this.services.sounds.play(SoundName.Ring);
 			}
 		}
+
 		this.rings = this.rings.filter(
 			(ring) => !ring.isCollected && ring.lifespan !== 0,
 		);
@@ -268,6 +418,15 @@ export default class Tilemap {
 		}
 		for (const ring of this.rings) {
 			ring.render(context);
+		}
+		for (const monitor of this.ringPowerups) {
+			monitor.render(context);
+		}
+		for (const monitor of this.lifePowerups) {
+			monitor.render(context);
+		}
+		for (const monitor of this.invincibilityPowerups) {
+			monitor.render(context);
 		}
 	}
 

@@ -43,10 +43,20 @@ export const sonicSpriteConfig = {
 	death: [{ x: 424, y: 442, width: 48, height: 42 }],
 	lookup: [{ x: 8, y: 356, width: 32, height: 42 }],
 	duck: [{ x: 184, y: 280, width: 32, height: 32 }],
+
 };
+
+// The last break frame keeps only the casing, after the reward icon clears.
+const brokenMonitorFrame = { x: 212, y: 210, width: 32, height: 16 };
 
 /** Frame rectangles for SpriteSheetsName.Objects2. @type {SpriteConfig} */
 export const objectSpriteConfig = {
+	invincibilitySparkles: [
+		{ x: 410, y: 108, width: 64, height: 64 },
+		{ x: 476, y: 108, width: 64, height: 64 },
+		{ x: 542, y: 108, width: 64, height: 64 },
+		{ x: 608, y: 108, width: 64, height: 64 },
+	],
 	ring: [
 		{ x: 8, y: 22, width: 16, height: 16 },
 		{ x: 26, y: 22, width: 16, height: 16 },
@@ -71,6 +81,53 @@ export const objectSpriteConfig = {
 		{ x: 110, y: 194, width: 32, height: 32 },
 		{ x: 144, y: 194, width: 32, height: 32 },
 	],
+	// Break frames include the debris and the reward icon rising above it.
+	ringMonitorBreak: [
+		{ x: 8, y: 228, width: 64, height: 64 },
+		{ x: 74, y: 228, width: 64, height: 64 },
+		{ x: 140, y: 228, width: 64, height: 64 },
+		{ x: 206, y: 228, width: 64, height: 64 },
+		{ x: 272, y: 228, width: 64, height: 64 },
+		{ x: 338, y: 228, width: 64, height: 64 },
+		{ x: 404, y: 228, width: 64, height: 64 },
+		{ x: 470, y: 228, width: 64, height: 64 },
+		{ x: 536, y: 228, width: 64, height: 64 },
+		{ x: 602, y: 228, width: 64, height: 64 },
+		{ x: 668, y: 228, width: 64, height: 64 },
+		brokenMonitorFrame,
+	],
+	invincibilityMonitorBreak: [
+		{ x: 8, y: 426, width: 64, height: 64 },
+		{ x: 74, y: 426, width: 64, height: 64 },
+		{ x: 140, y: 426, width: 64, height: 64 },
+		{ x: 206, y: 426, width: 64, height: 64 },
+		{ x: 272, y: 426, width: 64, height: 64 },
+		{ x: 338, y: 426, width: 64, height: 64 },
+		{ x: 404, y: 426, width: 64, height: 64 },
+		{ x: 470, y: 426, width: 64, height: 64 },
+		{ x: 536, y: 426, width: 64, height: 64 },
+		{ x: 602, y: 426, width: 64, height: 64 },
+		{ x: 668, y: 426, width: 64, height: 64 },
+		brokenMonitorFrame,
+	],
+	lifeMonitorBreak: [
+		{ x: 8, y: 492, width: 64, height: 64 },
+		{ x: 74, y: 492, width: 64, height: 64 },
+		{ x: 140, y: 492, width: 64, height: 64 },
+		{ x: 206, y: 492, width: 64, height: 64 },
+		{ x: 272, y: 492, width: 64, height: 64 },
+		{ x: 338, y: 492, width: 64, height: 64 },
+		{ x: 404, y: 492, width: 64, height: 64 },
+		{ x: 470, y: 492, width: 64, height: 64 },
+		{ x: 536, y: 492, width: 64, height: 64 },
+		{ x: 602, y: 492, width: 64, height: 64 },
+		{ x: 668, y: 492, width: 64, height: 64 },
+		brokenMonitorFrame,
+	],
+
+	//Used in the HUD
+	lifeIcon: [{ x: 692, y: 492, width: 16, height: 16 }],
+
 	// Eggman, turn, edge, turn, Sonic.
 	signs: [
 		{ x: 8, y: 986, width: 64, height: 64 },

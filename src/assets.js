@@ -280,6 +280,14 @@ export const soundDefinitions = [
 	},
 
 	{
+		name: MusicName.Invincibile,
+		path: "./assets/sounds/Music/Invincible.mp3",
+		size: 1,
+		volume: 0.5,
+		loop: true,
+	},
+
+	{
 		name: MusicName.Robotnik,
 		path: "./assets/sounds/Music/RobotnikTheme.mp3",
 		size: 1,

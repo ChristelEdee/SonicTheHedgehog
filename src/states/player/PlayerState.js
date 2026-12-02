@@ -233,7 +233,7 @@ export default class PlayerState extends State {
 				map.width * map.tileSize - dimensions.x,
 			),
 		);
-		if (this.blockSpikeSides(previousX)) {
+		if (this.blockObjectSides(previousX)) {
 			return;
 		}
 		if (position.x !== previousX) {
@@ -241,7 +241,7 @@ export default class PlayerState extends State {
 				position.x + (position.x > previousX ? dimensions.x - 1 : 0);
 			const floor =
 				step > 0 ? this.findFloor(previousFeet - step, previousFeet) : null;
-			const footY = floor ?? previousFeet;
+			const footY = floor ?? previousFeet + Math.min(0, velocity.y * dt);
 			const leadingFloor = map.getFloorAt(
 				leadingX,
 				Math.floor((footY + 0.001) / map.tileSize),
@@ -251,7 +251,10 @@ export default class PlayerState extends State {
 				leadingFloor !== null && Math.abs(leadingFloor - footY) < 0.001;
 			if (!hasFloorAhead && map.isInsideBank(leadingX, footY - 0.001)) {
 				position.x = previousX;
-				velocity.x = 0;
+				// Keep jump momentum so Sonic can continue as soon as his feet clear the lip.
+				if (velocity.y >= 0) {
+					velocity.x = 0;
+				}
 			}
 		}
 		position.y += velocity.y * dt;
@@ -264,22 +267,37 @@ export default class PlayerState extends State {
 		const feet = position.y + dimensions.y;
 		let floor = this.findFloor(previousFeet - step, feet + step);
 		let hitTop = false;
-		for (const spike of map.spikes) {
+
+		/** @type {((player: Player) => void) | undefined} */
+		let onJumpLand;
+		for (const object of map.solidObjects) {
 			if (
-				position.x < spike.x + spike.width &&
-				position.x + dimensions.x > spike.x &&
-				previousFeet <= spike.y &&
-				feet >= spike.y &&
-				(floor === null || spike.y <= floor)
+				position.x < object.x + object.width &&
+				position.x + dimensions.x > object.x &&
+				previousFeet <= object.y &&
+				feet >= object.y &&
+				(floor === null || object.y <= floor)
 			) {
+				onJumpLand =
+					object.y === floor
+						? (object.onJumpLand ?? onJumpLand)
+						: object.onJumpLand;
 				hitTop =
-					spike.y === floor
-						? hitTop || spike.pointSide === "top"
-						: spike.pointSide === "top";
-				floor = spike.y;
+					object.y === floor
+						? hitTop || object.pointSide === "top"
+						: object.pointSide === "top";
+				floor = object.y;
 			}
 		}
+
 		if (floor !== null) {
+			if (
+				velocity.y > 0 &&
+				!hitTop &&
+				this === this.player.stateMachine.states.get(PlayerStateName.Jumping)
+			) {
+				onJumpLand?.(this.player);
+			}
 			position.y = floor - dimensions.y;
 			velocity.y = 0;
 			this.player.isOnGround = true;
@@ -296,26 +314,26 @@ export default class PlayerState extends State {
 	}
 
 	/**
-	 * Stops horizontal movement at either spike side while vertically overlapping.
+	 * Stops horizontal movement at either side of a solid object.
 	 * @param {number} previousX Player X before horizontal movement.
 	 * @returns {boolean} Whether side contact triggered a hit.
 	 */
-	blockSpikeSides(previousX) {
+	blockObjectSides(previousX) {
 		const { position, dimensions, map, velocity } = this.player;
 		const requestedX = position.x;
 		let hitPoint = false;
-		for (const spike of map.spikes) {
+		for (const object of map.solidObjects) {
 			if (
-				position.y >= spike.y + spike.height ||
-				position.y + dimensions.y <= spike.y
+				position.y >= object.y + object.height ||
+				position.y + dimensions.y <= object.y
 			) {
 				continue;
 			}
-			const left = spike.x - dimensions.x;
-			const right = spike.x + spike.width;
+			const left = object.x - dimensions.x;
+			const right = object.x + object.width;
 			if (previousX <= left && position.x >= left && requestedX > previousX) {
 				hitPoint =
-					(position.x === left && hitPoint) || spike.pointSide === "left";
+					(position.x === left && hitPoint) || object.pointSide === "left";
 				position.x = left;
 			} else if (
 				previousX >= right &&

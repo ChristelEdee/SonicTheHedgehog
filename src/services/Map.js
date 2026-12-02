@@ -158,6 +158,9 @@ export default class Tilemap {
 					downhillLip: sheet.name === TileName.SlopeDown && column === 7,
 					downhillEntry: sheet.name === TileName.SlopeDown && column === 8,
 				};
+				// The repeated dirt below the upper hill is a backdrop for the lower route.
+				const isLowerRouteBackdrop =
+					sheet.name === TileName.UpHill && index >= 29 * this.width;
 				if (
 					Math.max(surface.left, surface.right) < 0 ||
 					Math.min(surface.left, surface.right) >= this.tileHeight
@@ -166,10 +169,17 @@ export default class Tilemap {
 						id,
 						sheet.sprites,
 						undefined,
-						Math.max(surface.left, surface.right) < 0 ? surface : undefined,
+						!isLowerRouteBackdrop && Math.max(surface.left, surface.right) < 0
+							? surface
+							: undefined,
 					);
 				}
-				return new Tile(id, sheet.sprites, surface, surface);
+				return new Tile(
+					id,
+					sheet.sprites,
+					surface,
+					isLowerRouteBackdrop ? undefined : surface,
+				);
 			}),
 		}));
 

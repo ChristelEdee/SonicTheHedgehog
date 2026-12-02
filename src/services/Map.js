@@ -164,12 +164,6 @@ export default class Tilemap {
 		const spriteSheet = this.services.images.get(SpriteSheetsName.Objects2);
 		const sprites = Sprite.loadByConfig(spriteSheet, objectSpriteConfig);
 		this.ringFrames = sprites.ring;
-		const markers = {
-			"invisibility-box.png": sprites.monitor[1],
-			"life-box.png": sprites.monitor[2],
-			"sign-frames.png": sprites.signs[0],
-		};
-
 		for (const [index, gid] of placements.tiles.entries()) {
 			if (gid === 0) {
 				continue;
@@ -182,58 +176,104 @@ export default class Tilemap {
 			if (!tileset) {
 				continue;
 			}
-			const source = tileset.imageSource.split("/").pop();
+			const source = tileset.imageSource.split("/").pop() ?? "";
 			const id = gid - tileset.firstGid;
 			const x = (index % this.width) * this.tileWidth;
 			const y = Math.floor(index / this.width) * this.tileHeight;
+			this.spawnObjectTile(source, id, x, y, sprites);
+		}
+	}
 
-			if (source === "objects-transparent.png" && (id === 0 || id === 7)) {
-				const sprite = sprites.spikes[id === 0 ? 0 : 3];
-				this.objectSprites.push({ sprite, x, y });
-				this.solidObjects.push({
-					x,
-					y,
-					width: sprite.width,
-					height: sprite.height,
-					pointSide: id === 0 ? "top" : "left",
-				});
-			} else if (source === "ring-frames.png") {
-				this.rings.push(new Ring(x, y, this.ringFrames));
-			} else if (source === "rings-box.png" && id === 0) {
-				const monitor = new RingPowerup(
-					x,
-					y,
-					sprites.monitor[0],
-					sprites.ringMonitorBreak,
-				);
-				this.ringPowerups.push(monitor);
-				this.solidObjects.push({
-					x,
-					y,
-					width: monitor.dimensions.x,
-					height: monitor.dimensions.y,
-					onJumpLand: () => {
-						if (monitor.breakOpen()) {
-							this.ringCount += 10; //Sonic gains 10 rings with the Ring Powerup
-							this.services.sounds.play(SoundName.Powerup);
-						}
-					},
-				});
-			} else if (id === 0 && source && Object.hasOwn(markers, source)) {
-				// Multi-tile objects spawn once, at their top-left marker.
-				const sprite = markers[/** @type {keyof typeof markers} */ (source)];
-				const offsetY = source === "sign-frames.png" ? -this.tileHeight : 0;
-				this.objectSprites.push({ sprite, x, y: y + offsetY });
-				if (source !== "sign-frames.png") {
-					this.solidObjects.push({
+	/**
+	 * Spawns the object represented by one placement marker.
+	 * @param {string} source Tileset filename.
+	 * @param {number} id Local tile ID.
+	 * @param {number} x World X.
+	 * @param {number} y World Y.
+	 * @param {ReturnType<typeof Sprite.loadByConfig>} sprites Object sprites.
+	 * @private
+	 */
+	spawnObjectTile(source, id, x, y, sprites) {
+		if (source === "ring-frames.png") {
+			this.rings.push(new Ring(x, y, this.ringFrames));
+		} else if (source === "objects-transparent.png" && (id === 0 || id === 7)) {
+			const sprite = sprites.spikes[id === 0 ? 0 : 3];
+			this.objectSprites.push({ sprite, x, y });
+			this.solidObjects.push({
+				x,
+				y,
+				width: sprite.width,
+				height: sprite.height,
+				pointSide: id === 0 ? "top" : "left",
+			});
+		} else if (id === 0) {
+			// Multi-tile objects spawn once, at their top-left marker.
+			switch (source) {
+				case "rings-box.png":
+					this.spawnRingMonitor(
 						x,
 						y,
-						width: sprite.width,
-						height: sprite.height,
+						sprites.monitor[0],
+						sprites.ringMonitorBreak,
+					);
+					break;
+				case "invisibility-box.png":
+					this.spawnStaticMonitor(x, y, sprites.monitor[1]);
+					break;
+				case "life-box.png":
+					this.spawnStaticMonitor(x, y, sprites.monitor[2]);
+					break;
+				case "sign-frames.png":
+					this.objectSprites.push({
+						sprite: sprites.signs[0],
+						x,
+						y: y - this.tileHeight,
 					});
-				}
+					break;
 			}
 		}
+	}
+
+	/**
+	 * Adds the sprite and collision bounds for an inactive monitor.
+	 * @param {number} x World X.
+	 * @param {number} y World Y.
+	 * @param {Sprite} sprite Monitor sprite.
+	 * @private
+	 */
+	spawnStaticMonitor(x, y, sprite) {
+		this.objectSprites.push({ sprite, x, y });
+		this.solidObjects.push({
+			x,
+			y,
+			width: sprite.width,
+			height: sprite.height,
+		});
+	}
+
+	/**
+	 * Adds a ring monitor and registers its jump landing reward.
+	 * @param {number} x World X.
+	 * @param {number} y World Y.
+	 * @param {Sprite} intact Monitor sprite.
+	 * @param {readonly Sprite[]} breakFrames Break animation frames.
+	 * @private
+	 */
+	spawnRingMonitor(x, y, intact, breakFrames) {
+		const monitor = new RingPowerup(x, y, intact, breakFrames);
+		this.ringPowerups.push(monitor);
+		this.solidObjects.push({
+			x,
+			y,
+			width: monitor.dimensions.x,
+			height: monitor.dimensions.y,
+			onJumpLand: () => {
+				if (monitor.breakOpen()) {
+					this.ringCount += 10;
+					this.services.sounds.play(SoundName.Powerup);
+				}
+			},
+		});
 	}
 
 	/**

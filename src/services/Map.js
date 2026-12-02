@@ -3,6 +3,8 @@ import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
 import { enemySpriteConfig, objectSpriteConfig } from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
+import Crabmeat from "@src/entities/enemies/Crabmeat.js";
+import Fireball from "@src/entities/enemies/Fireball.js";
 import Motobug from "@src/entities/enemies/Motobug.js";
 import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
 import Powerup from "@src/objects/Powerup.js";
@@ -28,6 +30,12 @@ export default class Tilemap {
 
 	/** @type {Motobug[]} */
 	motobugs = [];
+
+	/** @type {Crabmeat[]} */
+	crabmeats = [];
+
+	/** @type {Fireball[]} */
+	fireballs = [];
 
 	/** @type {Powerup[]} */
 	ringPowerups = [];
@@ -201,10 +209,22 @@ export default class Tilemap {
 				if (gid === motobugGid) {
 					this.motobugs.push(new Motobug(x, y, sprites.motobug, this));
 				} else {
-					this.objectSprites.push({ sprite, x, y });
+					this.crabmeats.push(
+						new Crabmeat(x, y, sprites.crabmeat, this, sprites.fireball[0]),
+					);
 				}
 			}
 		}
+	}
+
+	/**
+	 * @param {number} x Launch center X.
+	 * @param {number} y Launch center Y.
+	 * @param {number} direction Horizontal launch direction.
+	 * @param {Sprite} sprite Projectile sprite.
+	 */
+	spawnFireball(x, y, direction, sprite) {
+		this.fireballs.push(new Fireball(x, y, direction, sprite));
 	}
 
 	/**
@@ -422,17 +442,28 @@ export default class Tilemap {
 			width: player.dimensions.x,
 			height: player.dimensions.y,
 		};
-		for (const motobug of this.motobugs) {
-			motobug.update(dt);
+		for (const enemy of [...this.motobugs, ...this.crabmeats]) {
+			enemy.update(dt);
 			if (
-				!motobug.isDefeated &&
-				isAABBCollision(playerBounds, motobug.getHitbox())
+				!enemy.isDefeated &&
+				isAABBCollision(playerBounds, enemy.getHitbox())
 			) {
-				if (motobug.onCollideWithPlayer(player)) {
+				if (enemy.onCollideWithPlayer(player)) {
 					this.services.sounds.play(SoundName.BadnikDeath);
 				}
 			}
 		}
+		this.fireballs = this.fireballs.filter((fireball) => {
+			fireball.update(dt);
+			if (fireball.lifespan <= 0) {
+				return false;
+			}
+			if (isAABBCollision(playerBounds, fireball.getHitbox())) {
+				player.hurt(Math.sign(fireball.velocity.x));
+				return false;
+			}
+			return true;
+		});
 
 		// ---- RINGS -----
 		for (const ring of this.rings) {
@@ -477,8 +508,11 @@ export default class Tilemap {
 		for (const { sprite, x, y } of this.objectSprites) {
 			sprite.render(context, x, y);
 		}
-		for (const motobug of this.motobugs) {
-			motobug.render(context);
+		for (const enemy of [...this.motobugs, ...this.crabmeats]) {
+			enemy.render(context);
+		}
+		for (const fireball of this.fireballs) {
+			fireball.render(context);
 		}
 		for (const ring of this.rings) {
 			ring.render(context);

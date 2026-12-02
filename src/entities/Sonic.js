@@ -4,6 +4,7 @@ import StateMachine from "@lib/StateMachine.js";
 import { objectSpriteConfig, sonicSpriteConfig } from "@src/config/config.js";
 import {
 	CharacterName,
+	MusicName,
 	PlayerStateName,
 	SpriteSheetsName,
 } from "@src/enums.js";
@@ -134,11 +135,21 @@ export default class Sonic extends GameObject {
 			);
 			this.sparkles.update(dt);
 		}
+
+		//Handling the end of invincibility
+		if (!this.isInvincible || this.invincibilityPowerupTime <= 0) {
+			this.services.sounds.stop(MusicName.Invincibile);
+			//this.services.sounds.play(MusicName.GreenHillZone);
+		}
 	}
 
 	/** Starts or refreshes the invincibility monitor effect. */
 	activateInvincibility() {
-		this.invincibilityPowerupTime = 5;
+		this.invincibilityPowerupTime = 10;
+
+		//this.services.sounds.pause(MusicName.GreenHillZone);
+		this.services.sounds.play(MusicName.Invincibile);
+
 		this.sparkles.refresh();
 	}
 

@@ -3,7 +3,12 @@ import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
 import { objectSpriteConfig } from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
-import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
+import {
+	MusicName,
+	SoundName,
+	SpriteSheetsName,
+	TileName,
+} from "@src/enums.js";
 import Powerup from "@src/objects/Powerup.js";
 import Ring from "@src/objects/Ring.js";
 import Tile from "./Tile.js";
@@ -253,23 +258,6 @@ export default class Tilemap {
 			}
 		}
 	}
-
-	// /**
-	//  * Adds the sprite and collision bounds for an inactive monitor.
-	//  * @param {number} x World X.
-	//  * @param {number} y World Y.
-	//  * @param {Sprite} sprite Monitor sprite.
-	//  * @private
-	//  */
-	// spawnStaticMonitor(x, y, sprite) {
-	// 	this.objectSprites.push({ sprite, x, y });
-	// 	this.solidObjects.push({
-	// 		x,
-	// 		y,
-	// 		width: sprite.width,
-	// 		height: sprite.height,
-	// 	});
-	// }
 
 	/**
 	 * Adds a ring monitor and registers its jump landing reward.

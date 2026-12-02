@@ -125,6 +125,8 @@ The appropriate free sprite sheets provided by this EXTREMELY convenient site: h
   
   *Green Hill Zone Theme*: https://youtu.be/G-i8HYi1QH0?si=fgvRnuNHGy32qyrN
 
+  *Invincibility Music*: https://youtu.be/u_qL-bOh4oM?si=c6syhXsFGhYDIjsu
+
   *Eggman Theme*: https://youtu.be/AMlM0-E5CjA?si=3fcrdBeyayLV578Z
 
   *Zone Cleared Jingle*: https://youtu.be/EzZuBbpzwoc?si=mtIl8uo6FdGsJg7v

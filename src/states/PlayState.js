@@ -65,7 +65,7 @@ export default class PlayState extends State {
 		if (this.player) {
 			this.tileMap?.update(dt, this.player);
 		}
-		this.camera?.update();
+		this.camera?.update(dt);
 
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);

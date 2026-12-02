@@ -1,5 +1,6 @@
 import Animation from "@lib/Animation.js";
 import { isAABBCollision } from "@lib/Collision.js";
+import { SoundName } from "@src/enums.js";
 import GameObject from "@src/GameObject.js";
 
 /** Shared animation, collision bounds, and defeat handling for Badniks. */
@@ -55,6 +56,7 @@ export default class Enemy extends GameObject {
 			player.velocity.y > 0 && player.previousBottom <= this.getHitbox().y;
 
 		if (isStomp) {
+			player.map.services.sounds.play(SoundName.BadnikDeath);
 			return this.takeDamage();
 		}
 		player.hurt();
@@ -84,6 +86,7 @@ export default class Enemy extends GameObject {
 		frame.render(context, -frame.width / 2, -frame.height);
 		context.restore();
 	}
+
 	/**
 	 * Moves along the ground, turning at a ledge or obstacle.
 	 * @param {number} dt Elapsed seconds.

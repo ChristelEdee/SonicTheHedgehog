@@ -51,6 +51,13 @@ const brokenMonitorFrame = { x: 212, y: 210, width: 32, height: 16 };
 
 /** Frame rectangles for SpriteSheetsName.Objects2. @type {SpriteConfig} */
 export const objectSpriteConfig = {
+	explosion: [
+		{ x: 8, y: 750, width: 64, height: 64 },
+		{ x: 74, y: 750, width: 64, height: 64 },
+		{ x: 140, y: 750, width: 64, height: 64 },
+		{ x: 206, y: 750, width: 64, height: 64 },
+		{ x: 272, y: 750, width: 64, height: 64 },
+	],
 	invincibilitySparkles: [
 		{ x: 410, y: 108, width: 64, height: 64 },
 		{ x: 476, y: 108, width: 64, height: 64 },

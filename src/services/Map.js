@@ -1,3 +1,4 @@
+import Animation from "@lib/Animation.js";
 import { isAABBCollision } from "@lib/Collision.js";
 import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
@@ -36,6 +37,12 @@ export default class Tilemap {
 
 	/** @type {Fireball[]} */
 	fireballs = [];
+
+	/** @type {readonly Sprite[]} */
+	explosionFrames = [];
+
+	/** @type {{ animation: Animation<Sprite>, centerX: number, feetY: number }[]} */
+	explosions = [];
 
 	/** @type {Powerup[]} */
 	ringPowerups = [];
@@ -187,6 +194,10 @@ export default class Tilemap {
 			this.services.images.get(SpriteSheetsName.Badniks),
 			enemySpriteConfig,
 		);
+		this.explosionFrames = Sprite.loadByConfig(
+			this.services.images.get(SpriteSheetsName.Objects2),
+			{ explosion: objectSpriteConfig.explosion },
+		).explosion;
 		const motobugGid = mapDefinition.tilesets.find(({ imageSource }) =>
 			imageSource.endsWith("/motobug.png"),
 		)?.firstGid;
@@ -442,14 +453,20 @@ export default class Tilemap {
 			width: player.dimensions.x,
 			height: player.dimensions.y,
 		};
+		this.explosions = this.explosions.filter(({ animation }) => {
+			animation.update(dt);
+			return !animation.isDone();
+		});
 		for (const enemy of [...this.motobugs, ...this.crabmeats]) {
 			enemy.update(dt);
-			if (
-				!enemy.isDefeated &&
-				isAABBCollision(playerBounds, enemy.getHitbox())
-			) {
+			const hitbox = enemy.getHitbox();
+			if (!enemy.isDefeated && isAABBCollision(playerBounds, hitbox)) {
 				if (enemy.onCollideWithPlayer(player)) {
-					this.services.sounds.play(SoundName.BadnikDeath);
+					this.explosions.push({
+						animation: new Animation(this.explosionFrames, 0.08, 1),
+						centerX: Math.round(hitbox.x + hitbox.width / 2),
+						feetY: Math.round(hitbox.y + hitbox.height),
+					});
 				}
 			}
 		}
@@ -513,6 +530,10 @@ export default class Tilemap {
 		}
 		for (const fireball of this.fireballs) {
 			fireball.render(context);
+		}
+		for (const { animation, centerX, feetY } of this.explosions) {
+			const frame = animation.getCurrentFrame();
+			frame.render(context, centerX - frame.width / 2, feetY - frame.height);
 		}
 		for (const ring of this.rings) {
 			ring.render(context);

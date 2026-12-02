@@ -3,7 +3,6 @@ import GameObject from "@src/GameObject.js";
 
 /** A ring monitor with a one-shot break animation. */
 export default class RingPowerup extends GameObject {
-	isCollected = false;
 	isBreaking = false;
 
 	/**
@@ -20,9 +19,13 @@ export default class RingPowerup extends GameObject {
 		this.animation = new Animation(sprites, 0.1, 1);
 	}
 
-	/** Starts the break animation once. */
+	/** @returns {boolean} Whether this landing broke an intact monitor. */
 	breakOpen() {
+		if (this.isBreaking) {
+			return false;
+		}
 		this.isBreaking = true;
+		return true;
 	}
 
 	/** @param {number} dt Elapsed seconds. */

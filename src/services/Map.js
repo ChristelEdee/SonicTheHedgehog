@@ -212,7 +212,12 @@ export default class Tilemap {
 					y,
 					width: monitor.dimensions.x,
 					height: monitor.dimensions.y,
-					onJumpLand: () => monitor.breakOpen(),
+					onJumpLand: () => {
+						if (monitor.breakOpen()) {
+							this.ringCount += 10; //Sonic gains 10 rings with the Ring Powerup
+							this.services.sounds.play(SoundName.Powerup);
+						}
+					},
 				});
 			} else if (id === 0 && source && Object.hasOwn(markers, source)) {
 				// Multi-tile objects spawn once, at their top-left marker.

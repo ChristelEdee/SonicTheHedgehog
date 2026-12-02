@@ -2,7 +2,7 @@ import Animation from "@lib/Animation.js";
 import GameObject from "@src/GameObject.js";
 
 /** A ring monitor with a one-shot break animation. */
-export default class RingPowerup extends GameObject {
+export default class Powerup extends GameObject {
 	isBreaking = false;
 
 	/**

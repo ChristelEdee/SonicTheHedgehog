@@ -4,8 +4,8 @@ import { imageDefinitions } from "@src/assets.js";
 import { objectSpriteConfig } from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
 import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
+import Powerup from "@src/objects/Powerup.js";
 import Ring from "@src/objects/Ring.js";
-import RingPowerup from "@src/objects/RingPowerup.js";
 import Tile from "./Tile.js";
 
 /**
@@ -15,14 +15,21 @@ export default class Tilemap {
 	/** @type {Ring[]} */
 	rings = [];
 	ringCount = 0;
+
+	/** Sonic's lives */
+	lifeCount = 1;
+
 	/** @type {readonly Sprite[]} */
 	ringFrames = [];
 
 	/** @type {{ sprite: Sprite, x: number, y: number }[]} */
 	objectSprites = [];
 
-	/** @type {RingPowerup[]} */
+	/** @type {Powerup[]} */
 	ringPowerups = [];
+
+	/** @type {Powerup[]} */
+	lifePowerups = [];
 
 	/** @type {(CollisionRectangle & { pointSide?: "top" | "left", onJumpLand?: () => void })[]} */
 	solidObjects = [];
@@ -221,7 +228,12 @@ export default class Tilemap {
 					this.spawnStaticMonitor(x, y, sprites.monitor[1]);
 					break;
 				case "life-box.png":
-					this.spawnStaticMonitor(x, y, sprites.monitor[2]);
+					this.spawnLifeMonitor(
+						x,
+						y,
+						sprites.monitor[2],
+						sprites.lifeMonitorBreak,
+					);
 					break;
 				case "sign-frames.png":
 					this.objectSprites.push({
@@ -260,7 +272,7 @@ export default class Tilemap {
 	 * @private
 	 */
 	spawnRingMonitor(x, y, intact, breakFrames) {
-		const monitor = new RingPowerup(x, y, intact, breakFrames);
+		const monitor = new Powerup(x, y, intact, breakFrames);
 		this.ringPowerups.push(monitor);
 		this.solidObjects.push({
 			x,
@@ -270,6 +282,31 @@ export default class Tilemap {
 			onJumpLand: () => {
 				if (monitor.breakOpen()) {
 					this.ringCount += 10;
+					this.services.sounds.play(SoundName.Powerup);
+				}
+			},
+		});
+	}
+
+	/**
+	 * Adds a life monitor and registers its jump landing reward.
+	 * @param {number} x
+	 * @param {number} y
+	 * @param {Sprite} intact Monitor sprite
+	 * @param {readonly Sprite[]} breakFrames
+	 */
+	spawnLifeMonitor(x, y, intact, breakFrames) {
+		const monitor = new Powerup(x, y, intact, breakFrames);
+		this.lifePowerups.push(monitor);
+		this.solidObjects.push({
+			x,
+			y,
+			width: monitor.dimensions.x,
+			height: monitor.dimensions.y,
+			onJumpLand: () => {
+				if (monitor.breakOpen()) {
+					this.lifeCount += 1;
+					console.log(this.lifeCount);
 					this.services.sounds.play(SoundName.Powerup);
 				}
 			},
@@ -301,15 +338,23 @@ export default class Tilemap {
 	 * @returns {void}
 	 */
 	update(dt, player) {
+		//---- MONITORS ----
 		for (const monitor of this.ringPowerups) {
 			monitor.update(dt);
 		}
+		for (const monitor of this.lifePowerups) {
+			monitor.update(dt);
+		}
+
+		// ---- PLAYER BOUNDS ------
 		const playerBounds = {
 			x: player.position.x,
 			y: player.position.y,
 			width: player.dimensions.x,
 			height: player.dimensions.y,
 		};
+
+		// ---- RINGS -----
 		for (const ring of this.rings) {
 			ring.update(dt);
 			ring.updateScatter(dt, this);
@@ -326,6 +371,7 @@ export default class Tilemap {
 				this.services.sounds.play(SoundName.Ring);
 			}
 		}
+
 		this.rings = this.rings.filter(
 			(ring) => !ring.isCollected && ring.lifespan !== 0,
 		);
@@ -355,6 +401,9 @@ export default class Tilemap {
 			ring.render(context);
 		}
 		for (const monitor of this.ringPowerups) {
+			monitor.render(context);
+		}
+		for (const monitor of this.lifePowerups) {
 			monitor.render(context);
 		}
 	}

@@ -267,7 +267,8 @@ export default class PlayerState extends State {
 		const feet = position.y + dimensions.y;
 		let floor = this.findFloor(previousFeet - step, feet + step);
 		let hitTop = false;
-		/** @type {(() => void) | undefined} */
+
+		/** @type {((player: Player) => void) | undefined} */
 		let onJumpLand;
 		for (const object of map.solidObjects) {
 			if (
@@ -288,13 +289,14 @@ export default class PlayerState extends State {
 				floor = object.y;
 			}
 		}
+
 		if (floor !== null) {
 			if (
 				velocity.y > 0 &&
 				!hitTop &&
 				this === this.player.stateMachine.states.get(PlayerStateName.Jumping)
 			) {
-				onJumpLand?.();
+				onJumpLand?.(this.player);
 			}
 			position.y = floor - dimensions.y;
 			velocity.y = 0;

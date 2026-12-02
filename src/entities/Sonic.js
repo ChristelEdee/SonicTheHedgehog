@@ -1,8 +1,12 @@
 import Animation from "@lib/Animation.js";
 import Sprite from "@lib/Sprite.js";
 import StateMachine from "@lib/StateMachine.js";
-import { sonicSpriteConfig } from "@src/config/config.js";
-import { CharacterName, PlayerStateName } from "@src/enums.js";
+import { objectSpriteConfig, sonicSpriteConfig } from "@src/config/config.js";
+import {
+	CharacterName,
+	PlayerStateName,
+	SpriteSheetsName,
+} from "@src/enums.js";
 import GameObject from "@src/GameObject.js";
 import PlayerHitState from "@src/states/player/PlayerHitState.js";
 import PlayerIdlingState from "@src/states/player/PlayerIdlingState.js";
@@ -27,6 +31,14 @@ export default class Sonic extends GameObject {
 
 	//Used when player gets hurt by an enemy or spikes
 	invincibleTime = 0;
+
+	/** Seconds of monitor-granted invincibility remaining. */
+	invincibilityPowerupTime = 0;
+
+	/** @returns {boolean} Whether the monitor's protection is active. */
+	get isInvincible() {
+		return this.invincibilityPowerupTime > 0;
+	}
 
 	/**
 	 * @param {GameServices} services Game services.
@@ -57,6 +69,13 @@ export default class Sonic extends GameObject {
 			duck: new Animation(this.sprites.duck, 0.2),
 		};
 
+		const effects = Sprite.loadByConfig(
+			services.images.get(SpriteSheetsName.Objects2),
+			{ sparkles: objectSpriteConfig.invincibilitySparkles },
+		);
+		this.sparkles = new Animation(effects.sparkles, 0.1);
+
+		//------- States ------
 		this.stateMachine = new StateMachine();
 		this.stateMachine.add(
 			PlayerStateName.Idling,
@@ -107,6 +126,20 @@ export default class Sonic extends GameObject {
 	update(dt) {
 		this.stateMachine.update(dt);
 		this.invincibleTime = Math.max(0, this.invincibleTime - dt);
+
+		if (this.isInvincible) {
+			this.invincibilityPowerupTime = Math.max(
+				0,
+				this.invincibilityPowerupTime - dt,
+			);
+			this.sparkles.update(dt);
+		}
+	}
+
+	/** Starts or refreshes the invincibility monitor effect. */
+	activateInvincibility() {
+		this.invincibilityPowerupTime = 5;
+		this.sparkles.refresh();
 	}
 
 	/**
@@ -116,6 +149,7 @@ export default class Sonic extends GameObject {
 	hurt(direction = this.facingRight ? -1 : 1) {
 		if (
 			this.invincibleTime > 0 ||
+			this.isInvincible ||
 			this.stateMachine.currentState ===
 				this.stateMachine.states.get(PlayerStateName.Hit)
 		) {
@@ -141,5 +175,13 @@ export default class Sonic extends GameObject {
 
 		this.stateMachine.render(context);
 		context.restore();
+		if (this.isInvincible) {
+			const frame = this.sparkles.getCurrentFrame();
+			frame.render(
+				context,
+				Math.round(this.position.x + (this.dimensions.x - frame.width) / 2),
+				Math.round(this.position.y + (this.dimensions.y - frame.height) / 2),
+			);
+		}
 	}
 }

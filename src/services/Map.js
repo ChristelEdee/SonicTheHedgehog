@@ -34,7 +34,7 @@ export default class Tilemap {
 	/** @type {Powerup[]} */
 	invincibilityPowerups = [];
 
-	/** @type {(CollisionRectangle & { pointSide?: "top" | "left", onJumpLand?: () => void })[]} */
+	/** @type {(CollisionRectangle & { pointSide?: "top" | "left", onJumpLand?: (player: Player) => void })[]} */
 	solidObjects = [];
 
 	/**
@@ -312,9 +312,9 @@ export default class Tilemap {
 			y,
 			width: monitor.dimensions.x,
 			height: monitor.dimensions.y,
-			onJumpLand: () => {
+			onJumpLand: (player) => {
 				if (monitor.breakOpen()) {
-					console.log("INVINCBLE!!");
+					player.activateInvincibility();
 					this.services.sounds.play(SoundName.Powerup);
 				}
 			},

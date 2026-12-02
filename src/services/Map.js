@@ -5,6 +5,7 @@ import { objectSpriteConfig } from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
 import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
 import Ring from "@src/objects/Ring.js";
+import RingPowerup from "@src/objects/RingPowerup.js";
 import Tile from "./Tile.js";
 
 /**
@@ -20,7 +21,10 @@ export default class Tilemap {
 	/** @type {{ sprite: Sprite, x: number, y: number }[]} */
 	objectSprites = [];
 
-	/** @type {(CollisionRectangle & { pointSide?: "top" | "left" })[]} Represents the spikes and powerups */
+	/** @type {RingPowerup[]} */
+	ringPowerups = [];
+
+	/** @type {(CollisionRectangle & { pointSide?: "top" | "left", onJumpLand?: () => void })[]} */
 	solidObjects = [];
 
 	/**
@@ -161,7 +165,6 @@ export default class Tilemap {
 		const sprites = Sprite.loadByConfig(spriteSheet, objectSpriteConfig);
 		this.ringFrames = sprites.ring;
 		const markers = {
-			"rings-box.png": sprites.monitor[0],
 			"invisibility-box.png": sprites.monitor[1],
 			"life-box.png": sprites.monitor[2],
 			"sign-frames.png": sprites.signs[0],
@@ -196,6 +199,21 @@ export default class Tilemap {
 				});
 			} else if (source === "ring-frames.png") {
 				this.rings.push(new Ring(x, y, this.ringFrames));
+			} else if (source === "rings-box.png" && id === 0) {
+				const monitor = new RingPowerup(
+					x,
+					y,
+					sprites.monitor[0],
+					sprites.ringMonitorBreak,
+				);
+				this.ringPowerups.push(monitor);
+				this.solidObjects.push({
+					x,
+					y,
+					width: monitor.dimensions.x,
+					height: monitor.dimensions.y,
+					onJumpLand: () => monitor.breakOpen(),
+				});
 			} else if (id === 0 && source && Object.hasOwn(markers, source)) {
 				// Multi-tile objects spawn once, at their top-left marker.
 				const sprite = markers[/** @type {keyof typeof markers} */ (source)];
@@ -238,6 +256,9 @@ export default class Tilemap {
 	 * @returns {void}
 	 */
 	update(dt, player) {
+		for (const monitor of this.ringPowerups) {
+			monitor.update(dt);
+		}
 		const playerBounds = {
 			x: player.position.x,
 			y: player.position.y,
@@ -287,6 +308,9 @@ export default class Tilemap {
 		}
 		for (const ring of this.rings) {
 			ring.render(context);
+		}
+		for (const monitor of this.ringPowerups) {
+			monitor.render(context);
 		}
 	}
 

@@ -7,6 +7,10 @@ import Sonic from "@src/entities/Sonic.js";
 export default class Camera {
 	/** Extra space above the player, in world pixels. */
 	static VERTICAL_LOOK_AHEAD = 97;
+	/** Space to keep between Sonic's hitbox and the vertical screen edges. */
+	static VERTICAL_MARGIN = 24;
+	/** How quickly the camera eases back into its grounded framing. */
+	static VERTICAL_FOLLOW_RATE = 8;
 
 	/**
 	 *
@@ -25,8 +29,12 @@ export default class Camera {
 
 		// Top-left corner of the view, in world pixels.
 		this.x = 0;
-		this.y = 0;
-		this.update();
+		this.y =
+			player.position.y +
+			player.dimensions.y / 2 -
+			viewportHeight / 2 -
+			Camera.VERTICAL_LOOK_AHEAD;
+		this.update(0);
 	}
 
 	/**
@@ -39,11 +47,12 @@ export default class Camera {
 	}
 
 	/**
-	 * Follows the player with extra room above them.
+	 * Preserves the vertical view in the air, shifting only near a screen edge.
 	 *
+	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
 	 */
-	update() {
+	update(dt) {
 		const centerX = this.player.position.x + this.player.dimensions.x / 2;
 		const centerY = this.player.position.y + this.player.dimensions.y / 2;
 
@@ -51,8 +60,24 @@ export default class Camera {
 			centerX - this.viewportWidth / 2,
 			this.worldWidth - this.viewportWidth,
 		);
+		if (this.player.isOnGround) {
+			const targetY = this.clamp(
+				centerY - this.viewportHeight / 2 - Camera.VERTICAL_LOOK_AHEAD,
+				this.worldHeight - this.viewportHeight,
+			);
+			const blend = 1 - Math.exp(-Camera.VERTICAL_FOLLOW_RATE * dt);
+			this.y += (targetY - this.y) * blend;
+		}
+
+		const halfHeight = this.player.dimensions.y / 2;
+		const margin = Math.min(
+			Camera.VERTICAL_MARGIN,
+			Math.max(0, this.viewportHeight / 2 - halfHeight),
+		);
+		const minY = centerY + halfHeight + margin - this.viewportHeight;
+		const maxY = centerY - halfHeight - margin;
 		this.y = this.clamp(
-			centerY - this.viewportHeight / 2 - Camera.VERTICAL_LOOK_AHEAD,
+			Math.max(minY, Math.min(maxY, this.y)),
 			this.worldHeight - this.viewportHeight,
 		);
 	}

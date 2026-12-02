@@ -43,7 +43,6 @@ export const sonicSpriteConfig = {
 	death: [{ x: 424, y: 442, width: 48, height: 42 }],
 	lookup: [{ x: 8, y: 356, width: 32, height: 42 }],
 	duck: [{ x: 184, y: 280, width: 32, height: 32 }],
-
 };
 
 // The last break frame keeps only the casing, after the reward icon clears.
@@ -51,6 +50,13 @@ const brokenMonitorFrame = { x: 212, y: 210, width: 32, height: 16 };
 
 /** Frame rectangles for SpriteSheetsName.Objects2. @type {SpriteConfig} */
 export const objectSpriteConfig = {
+	explosion: [
+		{ x: 8, y: 750, width: 64, height: 64 },
+		{ x: 74, y: 750, width: 64, height: 64 },
+		{ x: 140, y: 750, width: 64, height: 64 },
+		{ x: 206, y: 750, width: 64, height: 64 },
+		{ x: 272, y: 750, width: 64, height: 64 },
+	],
 	invincibilitySparkles: [
 		{ x: 410, y: 108, width: 64, height: 64 },
 		{ x: 476, y: 108, width: 64, height: 64 },

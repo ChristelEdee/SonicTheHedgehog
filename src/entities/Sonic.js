@@ -50,6 +50,7 @@ export default class Sonic extends GameObject {
 	 */
 	constructor(services, x, y, map, character = CharacterName.Sonic) {
 		super(x, y, 16, Sonic.HEIGHT);
+		this.previousBottom = y + Sonic.HEIGHT;
 		this.services = services;
 		this.map = map;
 		this.character = character;
@@ -125,6 +126,7 @@ export default class Sonic extends GameObject {
 	 * @returns {void}
 	 */
 	update(dt) {
+		this.previousBottom = this.position.y + this.dimensions.y;
 		this.stateMachine.update(dt);
 		this.invincibleTime = Math.max(0, this.invincibleTime - dt);
 
@@ -139,7 +141,7 @@ export default class Sonic extends GameObject {
 		//Handling the end of invincibility
 		if (!this.isInvincible || this.invincibilityPowerupTime <= 0) {
 			this.services.sounds.stop(MusicName.Invincibile);
-			//this.services.sounds.play(MusicName.GreenHillZone);
+			this.services.sounds.play(MusicName.GreenHillZone);
 		}
 	}
 
@@ -147,7 +149,7 @@ export default class Sonic extends GameObject {
 	activateInvincibility() {
 		this.invincibilityPowerupTime = 10;
 
-		//this.services.sounds.pause(MusicName.GreenHillZone);
+		this.services.sounds.stop(MusicName.GreenHillZone);
 		this.services.sounds.play(MusicName.Invincibile);
 
 		this.sparkles.refresh();

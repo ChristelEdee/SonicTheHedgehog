@@ -1,8 +1,12 @@
+import Animation from "@lib/Animation.js";
 import { isAABBCollision } from "@lib/Collision.js";
 import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
-import { objectSpriteConfig } from "@src/config/config.js";
+import { enemySpriteConfig, objectSpriteConfig } from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
+import Crabmeat from "@src/entities/enemies/Crabmeat.js";
+import Fireball from "@src/entities/enemies/Fireball.js";
+import Motobug from "@src/entities/enemies/Motobug.js";
 import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
 import Powerup from "@src/objects/Powerup.js";
 import Ring from "@src/objects/Ring.js";
@@ -24,6 +28,21 @@ export default class Tilemap {
 
 	/** @type {{ sprite: Sprite, x: number, y: number }[]} */
 	objectSprites = [];
+
+	/** @type {Motobug[]} */
+	motobugs = [];
+
+	/** @type {Crabmeat[]} */
+	crabmeats = [];
+
+	/** @type {Fireball[]} */
+	fireballs = [];
+
+	/** @type {readonly Sprite[]} */
+	explosionFrames = [];
+
+	/** @type {{ animation: Animation<Sprite>, centerX: number, feetY: number }[]} */
+	explosions = [];
 
 	/** @type {Powerup[]} */
 	ringPowerups = [];
@@ -53,7 +72,7 @@ export default class Tilemap {
 
 		// Gameplay objects use this layer as placement data for their own sprites.
 		const tileLayers = mapDefinition.layers.filter(
-			(layer) => layer.name !== "objects",
+			(layer) => layer.name !== "objects" && layer.name !== "enemies",
 		);
 		/** @type {Map<number, { firstGid: number, sprites: Sprite[], name: string, columns: number }>} */
 		const sheetsByGid = new Map();
@@ -139,6 +158,9 @@ export default class Tilemap {
 					downhillLip: sheet.name === TileName.SlopeDown && column === 7,
 					downhillEntry: sheet.name === TileName.SlopeDown && column === 8,
 				};
+				// The repeated dirt below the upper hill is a backdrop for the lower route.
+				const isLowerRouteBackdrop =
+					sheet.name === TileName.UpHill && index >= 29 * this.width;
 				if (
 					Math.max(surface.left, surface.right) < 0 ||
 					Math.min(surface.left, surface.right) >= this.tileHeight
@@ -147,14 +169,83 @@ export default class Tilemap {
 						id,
 						sheet.sprites,
 						undefined,
-						Math.max(surface.left, surface.right) < 0 ? surface : undefined,
+						!isLowerRouteBackdrop && Math.max(surface.left, surface.right) < 0
+							? surface
+							: undefined,
 					);
 				}
-				return new Tile(id, sheet.sprites, surface, surface);
+				return new Tile(
+					id,
+					sheet.sprites,
+					surface,
+					isLowerRouteBackdrop ? undefined : surface,
+				);
 			}),
 		}));
 
 		this.initializeObjectTiles(mapDefinition);
+		this.initializeEnemyTiles(mapDefinition);
+	}
+
+	/**
+	 * Creates one enemy for each top-left marker in the enemies layer.
+	 * @param {MapDefinition} mapDefinition Level data.
+	 * @private
+	 */
+	initializeEnemyTiles(mapDefinition) {
+		const placements = mapDefinition.layers.find(
+			({ name }) => name === "enemies",
+		);
+		if (!placements) {
+			return;
+		}
+
+		const sprites = Sprite.loadByConfig(
+			this.services.images.get(SpriteSheetsName.Badniks),
+			enemySpriteConfig,
+		);
+		this.explosionFrames = Sprite.loadByConfig(
+			this.services.images.get(SpriteSheetsName.Objects2),
+			{ explosion: objectSpriteConfig.explosion },
+		).explosion;
+		const motobugGid = mapDefinition.tilesets.find(({ imageSource }) =>
+			imageSource.endsWith("/motobug.png"),
+		)?.firstGid;
+		const crabmeatGid = mapDefinition.tilesets.find(({ imageSource }) =>
+			imageSource.endsWith("/crabmeat.png"),
+		)?.firstGid;
+
+		for (const [index, gid] of placements.tiles.entries()) {
+			const sprite =
+				gid === motobugGid
+					? sprites.motobug[0]
+					: gid === crabmeatGid
+						? sprites.crabmeat[0]
+						: undefined;
+			if (sprite) {
+				const x = (index % this.width) * this.tileWidth;
+				const y =
+					(Math.floor(index / this.width) + 2) * this.tileHeight -
+					sprite.height;
+				if (gid === motobugGid) {
+					this.motobugs.push(new Motobug(x, y, sprites.motobug, this));
+				} else {
+					this.crabmeats.push(
+						new Crabmeat(x, y, sprites.crabmeat, this, sprites.fireball[0]),
+					);
+				}
+			}
+		}
+	}
+
+	/**
+	 * @param {number} x Launch center X.
+	 * @param {number} y Launch center Y.
+	 * @param {number} direction Horizontal launch direction.
+	 * @param {Sprite} sprite Projectile sprite.
+	 */
+	spawnFireball(x, y, direction, sprite) {
+		this.fireballs.push(new Fireball(x, y, direction, sprite));
 	}
 
 	/**
@@ -372,6 +463,34 @@ export default class Tilemap {
 			width: player.dimensions.x,
 			height: player.dimensions.y,
 		};
+		this.explosions = this.explosions.filter(({ animation }) => {
+			animation.update(dt);
+			return !animation.isDone();
+		});
+		for (const enemy of [...this.motobugs, ...this.crabmeats]) {
+			enemy.update(dt);
+			const hitbox = enemy.getHitbox();
+			if (!enemy.isDefeated && isAABBCollision(playerBounds, hitbox)) {
+				if (enemy.onCollideWithPlayer(player)) {
+					this.explosions.push({
+						animation: new Animation(this.explosionFrames, 0.08, 1),
+						centerX: Math.round(hitbox.x + hitbox.width / 2),
+						feetY: Math.round(hitbox.y + hitbox.height),
+					});
+				}
+			}
+		}
+		this.fireballs = this.fireballs.filter((fireball) => {
+			fireball.update(dt);
+			if (fireball.lifespan <= 0) {
+				return false;
+			}
+			if (isAABBCollision(playerBounds, fireball.getHitbox())) {
+				player.hurt(Math.sign(fireball.velocity.x));
+				return false;
+			}
+			return true;
+		});
 
 		// ---- RINGS -----
 		for (const ring of this.rings) {
@@ -415,6 +534,16 @@ export default class Tilemap {
 		}
 		for (const { sprite, x, y } of this.objectSprites) {
 			sprite.render(context, x, y);
+		}
+		for (const enemy of [...this.motobugs, ...this.crabmeats]) {
+			enemy.render(context);
+		}
+		for (const fireball of this.fireballs) {
+			fireball.render(context);
+		}
+		for (const { animation, centerX, feetY } of this.explosions) {
+			const frame = animation.getCurrentFrame();
+			frame.render(context, centerX - frame.width / 2, feetY - frame.height);
 		}
 		for (const ring of this.rings) {
 			ring.render(context);

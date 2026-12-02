@@ -117,6 +117,10 @@ export const objectSpriteConfig = {
 		{ x: 668, y: 492, width: 64, height: 64 },
 		brokenMonitorFrame,
 	],
+
+	//Used in the HUD
+	lifeIcon: [{ x: 692, y: 492, width: 16, height: 16 }],
+
 	// Eggman, turn, edge, turn, Sonic.
 	signs: [
 		{ x: 8, y: 986, width: 64, height: 64 },

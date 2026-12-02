@@ -1,7 +1,9 @@
+import Sprite from "@lib/Sprite.js";
 import State from "@lib/State.js";
-import { DEBUG_TOGGLE_KEY } from "@src/config/config.js";
+import { DEBUG_TOGGLE_KEY, objectSpriteConfig } from "@src/config/config.js";
 import { map } from "@src/config/map.js";
 import Sonic from "@src/entities/Sonic.js";
+import { SpriteSheetsName } from "@src/enums.js";
 import Camera from "@src/services/Camera.js";
 import Tilemap from "@src/services/Map.js";
 
@@ -27,6 +29,16 @@ export default class PlayState extends State {
 		super.enter(props);
 
 		const canvas = this.game.canvas;
+		const { x, y, width, height } = objectSpriteConfig.lifeIcon[0];
+
+		this.lifeIcon = new Sprite(
+			this.game.images.get(SpriteSheetsName.Objects2),
+			x,
+			y,
+			width,
+			height,
+		);
+
 		this.tileMap = new Tilemap(this.game, map);
 		const player = new Sonic(this.game, map.spawn.x, map.spawn.y, this.tileMap);
 		this.player = player;
@@ -92,6 +104,18 @@ export default class PlayState extends State {
 		context.fillStyle = "#fff";
 		context.textAlign = "right";
 		context.fillText(String(this.tileMap.ringCount), 88, 8);
-		context.restore();
+
+		if (this.lifeIcon) {
+			const lifeY = height - 8 - this.lifeIcon.height;
+			this.lifeIcon.render(context, 8, lifeY);
+
+			context.font = "8px Joystix, monospace";
+			context.textAlign = "left";
+			context.fillStyle = "#fff34c";
+			context.fillText("SONIC", 26, lifeY);
+			context.fillStyle = "#fff";
+			context.fillText(`x ${this.tileMap.lifeCount}`, 26, lifeY + 8);
+			context.restore();
+		}
 	}
 }

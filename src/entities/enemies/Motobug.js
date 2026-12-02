@@ -1,9 +1,9 @@
+import { isAABBCollision } from "@lib/Collision.js";
 import Enemy from "./Enemy.js";
 
-/** A Badnik that patrols a short stretch of ground. */
+/** A Badnik that patrols until it reaches an obstacle or ledge. */
 export default class Motobug extends Enemy {
-	static SPEED = 50;
-	static PATROL_RADIUS = 64;
+	static SPEED = 100;
 
 	/**
 	 * @param {number} x
@@ -14,7 +14,6 @@ export default class Motobug extends Enemy {
 	constructor(x, y, frames, map) {
 		super(x, y, frames[0].width, frames[0].height, frames);
 		this.map = map;
-		this.spawnX = x;
 		this.velocity.x = -Motobug.SPEED;
 	}
 
@@ -31,12 +30,20 @@ export default class Motobug extends Enemy {
 		const center = nextX + dimensions.x / 2;
 		const ahead = center + (Math.sign(velocity.x) * map.tileWidth) / 2;
 		const floor = this.findGround(center, feet);
+		const aheadFloor = floor === null ? null : this.findGround(ahead, floor);
 		if (
 			nextX < 0 ||
 			nextX + dimensions.x > map.width * map.tileWidth ||
-			Math.abs(nextX - this.spawnX) > Motobug.PATROL_RADIUS ||
 			floor === null ||
-			this.findGround(ahead, floor) === null
+			aheadFloor === null ||
+			map.solidObjects.some((object) =>
+				isAABBCollision(object, {
+					x: nextX,
+					y: floor - dimensions.y,
+					width: dimensions.x,
+					height: dimensions.y,
+				}),
+			)
 		) {
 			velocity.x = -velocity.x;
 			this.flipDirection = velocity.x > 0;

@@ -6,7 +6,6 @@ import {
 	CharacterName,
 	MusicName,
 	PlayerStateName,
-	SoundName,
 	SpriteSheetsName,
 } from "@src/enums.js";
 import GameObject from "@src/GameObject.js";

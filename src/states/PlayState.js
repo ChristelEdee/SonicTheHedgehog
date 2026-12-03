@@ -91,7 +91,7 @@ export default class PlayState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
-		if (!this.tileMap || !this.player || !this.camera) {
+		if (!this.tileMap || !this.player || !this.camera || !this.lifeIcon) {
 			return;
 		}
 
@@ -107,6 +107,19 @@ export default class PlayState extends State {
 		this.camera.resetTransform(context);
 
 		context.save();
+
+		context.font = "14px Joystix, monospace";
+		context.textAlign = "left";
+		context.textBaseline = "top";
+		context.shadowColor = "#161025";
+		context.shadowOffsetX = 1;
+		context.shadowOffsetY = 1;
+		context.fillStyle = "#ffffff";
+		context.fillText("SCORE", 8, 8);
+		context.textAlign = "right";
+		context.fillText(String(this.tileMap.score), 130, 8);
+
+		//------ RINGS-------
 		context.font = "14px Joystix, monospace";
 		context.textAlign = "left";
 		context.textBaseline = "top";
@@ -114,22 +127,21 @@ export default class PlayState extends State {
 		context.shadowOffsetX = 1;
 		context.shadowOffsetY = 1;
 		context.fillStyle = "#ca0606";
-		context.fillText("RINGS", 8, 8);
+		context.fillText("RINGS", 8, 30);
 		context.fillStyle = "#fff";
 		context.textAlign = "right";
-		context.fillText(String(this.tileMap.ringCount), 88, 8);
+		context.fillText(String(this.tileMap.ringCount), 130, 30);
 
-		if (this.lifeIcon) {
-			const lifeY = height - 8 - this.lifeIcon.height;
-			this.lifeIcon.render(context, 8, lifeY);
+		//------ LIFE COUNT -------
+		const lifeY = height - 8 - this.lifeIcon.height;
+		this.lifeIcon.render(context, 8, lifeY);
 
-			context.font = "8px Joystix, monospace";
-			context.textAlign = "left";
-			context.fillStyle = "#fff34c";
-			context.fillText("SONIC", 26, lifeY);
-			context.fillStyle = "#fff";
-			context.fillText(`x ${this.tileMap.lifeCount}`, 26, lifeY + 8);
-			context.restore();
-		}
+		context.font = "8px Joystix, monospace";
+		context.textAlign = "left";
+		context.fillStyle = "#fff34c";
+		context.fillText("SONIC", 26, lifeY);
+		context.fillStyle = "#fff";
+		context.fillText(`x ${this.tileMap.lifeCount}`, 26, lifeY + 8);
+		context.restore();
 	}
 }

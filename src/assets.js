@@ -1,6 +1,7 @@
 // Central manifest passed to Game while it constructs image, font, and sound services.
 // Add an entry here for every asset in assets/, using a name from enums.js.
 
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from "./config/config.js";
 import {
 	CharacterName,
 	FontName,
@@ -67,9 +68,9 @@ export const imageDefinitions = [
 
 	{
 		name: ImageName.TitleScreenBackground,
-		path: "./assets/images/Title/title-screen-background.png",
-		width: 455,
-		height: 256,
+		path: "./assets/images/Title/title_screen_background.jpg",
+		width: CANVAS_WIDTH,
+		height: CANVAS_HEIGHT,
 	},
 
 	//----------- TILES ------------------

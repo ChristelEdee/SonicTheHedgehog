@@ -170,3 +170,28 @@ export const eggmanSpriteConfig = {
 	chainPiece: [{ x: 32, y: 707, width: 16, height: 16 }],
 	hugeBall: [{ x: 24, y: 651, width: 48, height: 48 }],
 };
+
+/** Frame rectangles for SpriteSheetsName.TitleScreen. @type {SpriteConfig} */
+export const titleScreenSpriteConfig = {
+	// Full foreground frames in sheet order. The last three are the finger wag.
+	foreground: [
+		{ x: 24, y: 520, width: 320, height: 224 },
+		{ x: 352, y: 520, width: 320, height: 224 },
+		{ x: 680, y: 520, width: 320, height: 224 },
+		{ x: 24, y: 752, width: 320, height: 224 },
+		{ x: 352, y: 752, width: 320, height: 224 },
+		{ x: 680, y: 752, width: 320, height: 224 },
+		{ x: 24, y: 984, width: 320, height: 224 },
+		{ x: 352, y: 984, width: 320, height: 224 },
+		{ x: 680, y: 984, width: 320, height: 224 },
+		{ x: 24, y: 1216, width: 320, height: 224 },
+		{ x: 352, y: 1216, width: 320, height: 224 },
+		{ x: 680, y: 1216, width: 320, height: 224 },
+		{ x: 24, y: 1448, width: 320, height: 224 },
+		{ x: 352, y: 1448, width: 320, height: 224 },
+		{ x: 680, y: 1448, width: 320, height: 224 },
+		{ x: 24, y: 1680, width: 320, height: 224 },
+		{ x: 352, y: 1680, width: 320, height: 224 },
+		{ x: 680, y: 1680, width: 320, height: 224 },
+	],
+};

@@ -1,7 +1,7 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config/config.js";
-import { StateName } from "@src/enums.js";
+import { ImageName, StateName } from "@src/enums.js";
 
 /**
  * Shows the title until the player starts the game or opens the instructions.
@@ -28,6 +28,10 @@ export default class TitleScreenState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
+
+		this.game.images.render(ImageName.TitleScreenBackground, 0, 0);
+
+		context.save();
 		context.fillStyle = "white";
 		context.textAlign = "center";
 		context.font = "40px sans-serif";
@@ -38,5 +42,7 @@ export default class TitleScreenState extends State {
 			CANVAS_WIDTH / 2,
 			(CANVAS_HEIGHT * 2) / 3,
 		);
+		
+		context.restore();
 	}
 }

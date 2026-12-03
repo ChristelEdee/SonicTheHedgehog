@@ -1,5 +1,5 @@
 import { getLaunchVelocity } from "@src/config/PlayerSettings.js";
-import { MusicName, SoundName } from "@src/enums.js";
+import { MusicName, SoundName, StateName } from "@src/enums.js";
 import PlayerState from "./PlayerState.js";
 
 /** Plays Sonic's death pose and lets him fall through the level. */
@@ -18,7 +18,9 @@ export default class PlayerDeathState extends PlayerState {
 
 		if (this.player.map.lifeCount > 0) this.player.map.lifeCount -= 1;
 		else {
-			//TODO LATER -> Game Over Screen
+			this.game.sounds.stop(MusicName.GreenHillZone);
+			this.game.sounds.stop(MusicName.Invincibile);
+			this.game.stateMachine.change(StateName.GameOver);
 		}
 	}
 

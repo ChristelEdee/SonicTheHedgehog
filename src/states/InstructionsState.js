@@ -125,7 +125,7 @@ export default class InstructionsState extends State {
 		context.font = "9px Joystix, monospace";
 		context.textAlign = "center";
 		context.fillStyle = "#fff34c";
-		context.fillText("ESC  RETURN TO TITLE", CANVAS_WIDTH / 2, 269);
+		context.fillText("[ ESC ]  RETURN TO TITLE", CANVAS_WIDTH / 2, 269);
 		context.restore();
 	}
 }

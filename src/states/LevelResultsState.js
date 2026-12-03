@@ -1,5 +1,6 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
+import Timer from "@lib/Timer.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config/config.js";
 import { ImageName, MusicName, StateName } from "@src/enums.js";
 
@@ -11,14 +12,31 @@ const POINTS_PER_SECOND = 50;
  * @extends {State<{ score: number, rings: number, secondsLeft: number }>}
  */
 export default class LevelResultsState extends State {
+	timer = new Timer();
+	isPromptVisible = true;
+
+	/** @param {{ score: number, rings: number, secondsLeft: number }} props Final level stats. */
+	enter(props) {
+		super.enter(props);
+		this.isPromptVisible = true;
+
+		//Makes the prompt blink every 0.8 seconds.
+		this.timer.every(0.8, () => {
+			this.isPromptVisible = !this.isPromptVisible;
+		});
+	}
+
 	/** Stops the clear jingle if the player continues before it ends. */
 	exit() {
+		this.timer.cancelAll();
 		this.game.sounds.stop(MusicName.ZoneClear);
 		super.exit();
 	}
 
 	/** @param {number} _dt Elapsed seconds. */
 	update(_dt) {
+		this.timer.update(_dt);
+
 		if (this.game.input.isKeyPressed(Input.KEYS.ENTER)) {
 			this.game.stateMachine.change(StateName.Victory);
 		}
@@ -66,7 +84,10 @@ export default class LevelResultsState extends State {
 		context.textAlign = "center";
 		context.fillStyle = "#fff";
 		context.font = "9px Joystix, monospace";
-		context.fillText("ENTER  CONTINUE", centerX, panelTop + 179);
+
+		if (this.isPromptVisible)
+			context.fillText("[ ENTER ]  CONTINUE", centerX, panelTop + 179);
+
 		context.restore();
 	}
 }

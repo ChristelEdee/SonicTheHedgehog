@@ -43,7 +43,7 @@ export default class VictoryState extends State {
 		context.fillStyle = "#fff";
 		context.font = "9px Joystix, monospace";
 		context.fillText(
-			"ENTER  RETURN TO TITLE",
+			"[ ENTER ]  RETURN TO TITLE",
 			CANVAS_WIDTH / 2,
 			CANVAS_HEIGHT / 2 + 22,
 		);

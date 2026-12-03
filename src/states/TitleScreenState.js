@@ -114,7 +114,7 @@ export default class TitleScreenState extends State {
 		context.fillStyle = "#fff";
 		context.font = "8px Joystix, monospace";
 		context.fillText(
-			"W / S  SELECT     ENTER  CONFIRM",
+			"[ W / S ]   SELECT    [ ENTER ]  CONFIRM",
 			CANVAS_WIDTH / 2,
 			CANVAS_HEIGHT - 14,
 		);

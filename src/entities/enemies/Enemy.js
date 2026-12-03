@@ -31,14 +31,16 @@ export default class Enemy extends GameObject {
 	}
 
 	/**
+	 * @param {Player} player
 	 * @returns {boolean} Whether this hit defeated the enemy.
 	 */
-	takeDamage() {
+	takeDamage(player) {
 		if (this.isDefeated) {
 			return false;
 		}
 
 		this.isDefeated = true;
+		player.map.score += 500; //Killing an enemy is worth 500 points
 		return true;
 	}
 
@@ -56,7 +58,7 @@ export default class Enemy extends GameObject {
 			player.velocity.y > 0 && player.previousBottom <= this.getHitbox().y;
 
 		if (player.isInvincible || isStomp) {
-			if (!this.takeDamage()) {
+			if (!this.takeDamage(player)) {
 				return false;
 			}
 			player.map.services.sounds.play(SoundName.BadnikDeath);

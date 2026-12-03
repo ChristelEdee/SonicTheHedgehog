@@ -20,8 +20,11 @@ export default class Tilemap {
 	rings = [];
 	ringCount = 0;
 
-	/** Sonic's lives */
+	/**@type {number} Sonic's lives */
 	lifeCount = 1;
+
+	/** @type {number} Level score */
+	score = 0;
 
 	/** @type {readonly Sprite[]} */
 	ringFrames = [];
@@ -364,6 +367,7 @@ export default class Tilemap {
 			onJumpLand: () => {
 				if (monitor.breakOpen()) {
 					this.ringCount += 10;
+					this.score += 100; //Breaking a powerup monitor gives you +100 points
 					this.services.sounds.play(SoundName.Powerup);
 				}
 			},
@@ -388,6 +392,7 @@ export default class Tilemap {
 			height: monitor.dimensions.y,
 			onJumpLand: (player) => {
 				if (monitor.breakOpen()) {
+					this.score += 100; //Breaking a powerup monitor gives you +100 points
 					player.activateInvincibility();
 					this.services.sounds.play(SoundName.Powerup);
 				}
@@ -413,6 +418,7 @@ export default class Tilemap {
 			onJumpLand: () => {
 				if (monitor.breakOpen()) {
 					this.lifeCount += 1;
+					this.score += 100; //Breaking a powerup monitor gives you +100 points
 					console.log(this.lifeCount);
 					this.services.sounds.play(SoundName.Powerup);
 				}

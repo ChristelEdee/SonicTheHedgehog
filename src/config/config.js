@@ -133,14 +133,22 @@ export const objectSpriteConfig = {
 
 	//Used in the HUD
 	lifeIcon: [{ x: 692, y: 492, width: 16, height: 16 }],
+};
 
-	// Eggman, turn, edge, turn, Sonic.
-	signs: [
-		{ x: 8, y: 986, width: 64, height: 64 },
-		{ x: 74, y: 986, width: 64, height: 64 },
-		{ x: 140, y: 986, width: 64, height: 64 },
-		{ x: 206, y: 986, width: 64, height: 64 },
-		{ x: 272, y: 986, width: 64, height: 64 },
+/** Frame rectangles for SpriteSheetsName.CommonObjects. @type {SpriteConfig} */
+export const signSpritesConfig = {
+	// Center each frame on the same post position because the widths vary.
+	eggmanSpin: [
+		{ x: 244, y: 678, width: 48, height: 48 },
+		{ x: 300, y: 706, width: 32, height: 48 },
+		{ x: 340, y: 706, width: 8, height: 48 },
+		{ x: 356, y: 706, width: 32, height: 48 },
+	],
+	sonicSpin: [
+		{ x: 244, y: 734, width: 48, height: 48 },
+		{ x: 300, y: 706, width: 32, height: 48 },
+		{ x: 340, y: 706, width: 8, height: 48 },
+		{ x: 356, y: 706, width: 32, height: 48 },
 	],
 };
 

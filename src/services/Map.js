@@ -2,7 +2,11 @@ import Animation from "@lib/Animation.js";
 import { isAABBCollision } from "@lib/Collision.js";
 import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
-import { enemySpriteConfig, objectSpriteConfig } from "@src/config/config.js";
+import {
+	enemySpriteConfig,
+	objectSpriteConfig,
+	signSpritesConfig,
+} from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
 import Crabmeat from "@src/entities/enemies/Crabmeat.js";
 import Fireball from "@src/entities/enemies/Fireball.js";
@@ -337,13 +341,24 @@ export default class Tilemap {
 						sprites.lifeMonitorBreak,
 					);
 					break;
-				case "sign-frames.png":
+				case "sign.png": {
+					const sheet = this.services.images.get(
+						SpriteSheetsName.CommonObjects,
+					);
+					const frame = signSpritesConfig.eggmanSpin[0];
 					this.objectSprites.push({
-						sprite: sprites.signs[0],
+						sprite: new Sprite(
+							sheet,
+							frame.x,
+							frame.y,
+							frame.width,
+							frame.height,
+						),
 						x,
-						y: y - this.tileHeight,
+						y,
 					});
 					break;
+				}
 			}
 		}
 	}

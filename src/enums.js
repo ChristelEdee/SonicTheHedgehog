@@ -13,6 +13,7 @@ export const FontName = {
 
 export const SpriteSheetsName = {
 	Objects2: "objects2",
+	CommonObjects: "common-objects",
 	Badniks: "badniks",
 	TitleScreen: "title-screen",
 };

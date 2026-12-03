@@ -135,6 +135,11 @@ export default class Sonic extends GameObject {
 	update(dt) {
 		this.previousBottom = this.position.y + this.dimensions.y;
 		this.stateMachine.update(dt);
+
+		if (this.isDead) {
+			return;
+		}
+
 		this.invincibleTime = Math.max(0, this.invincibleTime - dt);
 
 		if (this.isInvincible) {
@@ -203,6 +208,11 @@ export default class Sonic extends GameObject {
 		//Music comes back
 		this.map.services.sounds.play(MusicName.GreenHillZone);
 
+		//Reset score and ring count
+		this.map.ringCount = 0;
+		this.map.score = 0;
+
+		//Place Sonic back at the beginning of the map
 		this.position.x = x;
 		this.position.y = y;
 		this.previousBottom = y + this.dimensions.y;

@@ -3,7 +3,12 @@ import State from "@lib/State.js";
 import { DEBUG_TOGGLE_KEY, objectSpriteConfig } from "@src/config/config.js";
 import { map } from "@src/config/map.js";
 import Sonic from "@src/entities/Sonic.js";
-import { MusicName, PlayerStateName, SpriteSheetsName } from "@src/enums.js";
+import {
+	MusicName,
+	PlayerStateName,
+	SpriteSheetsName,
+	StateName,
+} from "@src/enums.js";
 import Camera from "@src/services/Camera.js";
 import Tilemap from "@src/services/Map.js";
 
@@ -11,7 +16,7 @@ import Tilemap from "@src/services/Map.js";
  * Draws the opening view of the level.
  */
 export default class PlayState extends State {
-	static TIME_LIMIT = 60;
+	static TIME_LIMIT = 40;
 	timeRemaining = PlayState.TIME_LIMIT;
 
 	/** @type {Tilemap | undefined} */
@@ -69,10 +74,10 @@ export default class PlayState extends State {
 
 		// --- TIMER ----
 		this.timeRemaining = Math.max(0, this.timeRemaining - dt);
-		if (this.timeRemaining <= 1e-9) {
+		if (this.timeRemaining <= 1e-9 && this.player && !this.player.isDead) {
 			this.timeRemaining = 0;
-			this.game.sounds.stop(MusicName.Invincibile);
-			this.player?.stateMachine.change(PlayerStateName.Death); //Sonic dies when the timer runs out
+			this.player.invincibilityPowerupTime = 0;
+			this.player.stateMachine.change(PlayerStateName.Death);
 			return;
 		}
 
@@ -83,6 +88,13 @@ export default class PlayState extends State {
 			const spriteTop =
 				this.player.position.y + this.player.dimensions.y - frame.height;
 			if (spriteTop >= this.camera.y + this.camera.viewportHeight + 1) {
+				if (this.player.map.lifeCount === 0) {
+					this.game.stateMachine.change(StateName.GameOver);
+					return;
+				}
+				if (this.timeRemaining <= 1e-9) {
+					this.timeRemaining = PlayState.TIME_LIMIT;
+				}
 				this.player.respawn(map.spawn.x, map.spawn.y);
 				this.camera.snapToPlayer();
 				this.game.sounds.play(MusicName.GreenHillZone);

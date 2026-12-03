@@ -7,6 +7,7 @@ export default class PlayerDeathState extends PlayerState {
 	/** @returns {void} */
 	enter() {
 		this.game.sounds.stop(MusicName.GreenHillZone);
+		this.game.sounds.stop(MusicName.Invincibile);
 		this.game.sounds.play(SoundName.Death);
 
 		this.player.isOnGround = false;
@@ -16,10 +17,7 @@ export default class PlayerDeathState extends PlayerState {
 		this.animation = this.player.getAnimation("death");
 		this.animation.refresh();
 
-		if (this.player.map.lifeCount > 0) this.player.map.lifeCount -= 1;
-		else {
-			//TODO LATER -> Game Over Screen
-		}
+		this.player.map.lifeCount = Math.max(0, this.player.map.lifeCount - 1);
 	}
 
 	/**

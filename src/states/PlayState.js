@@ -3,7 +3,12 @@ import State from "@lib/State.js";
 import { DEBUG_TOGGLE_KEY, objectSpriteConfig } from "@src/config/config.js";
 import { map } from "@src/config/map.js";
 import Sonic from "@src/entities/Sonic.js";
-import { MusicName, SpriteSheetsName } from "@src/enums.js";
+import {
+	MusicName,
+	PlayerStateName,
+	SpriteSheetsName,
+	StateName,
+} from "@src/enums.js";
 import Camera from "@src/services/Camera.js";
 import Tilemap from "@src/services/Map.js";
 
@@ -11,6 +16,9 @@ import Tilemap from "@src/services/Map.js";
  * Draws the opening view of the level.
  */
 export default class PlayState extends State {
+	static TIME_LIMIT = 90;
+	timeRemaining = PlayState.TIME_LIMIT;
+
 	/** @type {Tilemap | undefined} */
 	tileMap;
 
@@ -27,6 +35,7 @@ export default class PlayState extends State {
 	 */
 	enter(props) {
 		super.enter(props);
+		this.timeRemaining = PlayState.TIME_LIMIT;
 
 		this.game.sounds.play(MusicName.GreenHillZone);
 
@@ -63,6 +72,15 @@ export default class PlayState extends State {
 	update(dt) {
 		const { debug, input } = this.game;
 
+		// --- TIMER ----
+		this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+		if (this.timeRemaining <= 1e-9 && this.player && !this.player.isDead) {
+			this.timeRemaining = 0;
+			this.player.invincibilityPowerupTime = 0;
+			this.player.stateMachine.change(PlayerStateName.Death);
+			return;
+		}
+
 		this.player?.update(dt);
 		if (this.player?.isDead && this.camera) {
 			// Wait until the entire death sprite is below the current view.
@@ -70,6 +88,13 @@ export default class PlayState extends State {
 			const spriteTop =
 				this.player.position.y + this.player.dimensions.y - frame.height;
 			if (spriteTop >= this.camera.y + this.camera.viewportHeight + 1) {
+				if (this.player.map.lifeCount === 0) {
+					this.game.stateMachine.change(StateName.GameOver);
+					return;
+				}
+				if (this.timeRemaining <= 1e-9) {
+					this.timeRemaining = PlayState.TIME_LIMIT;
+				}
 				this.player.respawn(map.spawn.x, map.spawn.y);
 				this.camera.snapToPlayer();
 				this.game.sounds.play(MusicName.GreenHillZone);
@@ -91,7 +116,7 @@ export default class PlayState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
-		if (!this.tileMap || !this.player || !this.camera) {
+		if (!this.tileMap || !this.player || !this.camera || !this.lifeIcon) {
 			return;
 		}
 
@@ -107,6 +132,30 @@ export default class PlayState extends State {
 		this.camera.resetTransform(context);
 
 		context.save();
+
+		//----- SCORE ------
+		context.font = "14px Joystix, monospace";
+		context.textAlign = "left";
+		context.textBaseline = "top";
+		context.shadowColor = "#161025";
+		context.shadowOffsetX = 1;
+		context.shadowOffsetY = 1;
+		context.fillStyle = "#ffffff";
+		context.fillText("SCORE", 8, 8);
+		context.textAlign = "right";
+		context.fillText(String(this.tileMap.score), 130, 8);
+
+		const secondsLeft = Math.ceil(this.timeRemaining);
+		const minutes = Math.floor(secondsLeft / 60);
+		const seconds = String(secondsLeft % 60).padStart(2, "0");
+		context.textAlign = "left";
+		context.fillStyle = "#fff34c";
+		context.fillText("TIME", 8, 28);
+		context.textAlign = "right";
+		context.fillStyle = "#fff";
+		context.fillText(`${minutes}:${seconds}`, 130, 28);
+
+		//------ RINGS-------
 		context.font = "14px Joystix, monospace";
 		context.textAlign = "left";
 		context.textBaseline = "top";
@@ -114,22 +163,21 @@ export default class PlayState extends State {
 		context.shadowOffsetX = 1;
 		context.shadowOffsetY = 1;
 		context.fillStyle = "#ca0606";
-		context.fillText("RINGS", 8, 8);
+		context.fillText("RINGS", 8, 48);
 		context.fillStyle = "#fff";
 		context.textAlign = "right";
-		context.fillText(String(this.tileMap.ringCount), 88, 8);
+		context.fillText(String(this.tileMap.ringCount), 130, 48);
 
-		if (this.lifeIcon) {
-			const lifeY = height - 8 - this.lifeIcon.height;
-			this.lifeIcon.render(context, 8, lifeY);
+		//------ LIFE COUNT -------
+		const lifeY = height - 8 - this.lifeIcon.height;
+		this.lifeIcon.render(context, 8, lifeY);
 
-			context.font = "8px Joystix, monospace";
-			context.textAlign = "left";
-			context.fillStyle = "#fff34c";
-			context.fillText("SONIC", 26, lifeY);
-			context.fillStyle = "#fff";
-			context.fillText(`x ${this.tileMap.lifeCount}`, 26, lifeY + 8);
-			context.restore();
-		}
+		context.font = "8px Joystix, monospace";
+		context.textAlign = "left";
+		context.fillStyle = "#fff34c";
+		context.fillText("SONIC", 26, lifeY);
+		context.fillStyle = "#fff";
+		context.fillText(`x ${this.tileMap.lifeCount}`, 26, lifeY + 8);
+		context.restore();
 	}
 }

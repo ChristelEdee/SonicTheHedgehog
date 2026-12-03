@@ -269,7 +269,6 @@ export const soundDefinitions = [
 		path: "./assets/sounds/Music/TitleScreen.mp3",
 		size: 1,
 		volume: 0.5,
-		loop: true,
 	},
 
 	{

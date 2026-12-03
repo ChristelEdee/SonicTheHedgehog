@@ -2,12 +2,18 @@ import Animation from "@lib/Animation.js";
 import Input from "@lib/Input.js";
 import Sprite from "@lib/Sprite.js";
 import State from "@lib/State.js";
+import Timer from "@lib/Timer.js";
 import {
 	CANVAS_HEIGHT,
 	CANVAS_WIDTH,
 	titleScreenSpriteConfig,
 } from "@src/config/config.js";
-import { ImageName, SpriteSheetsName, StateName } from "@src/enums.js";
+import {
+	ImageName,
+	MusicName,
+	SpriteSheetsName,
+	StateName,
+} from "@src/enums.js";
 
 /**
  * Shows the animated title until the player starts the game or opens the instructions.
@@ -15,6 +21,9 @@ import { ImageName, SpriteSheetsName, StateName } from "@src/enums.js";
  * @extends {State<unknown>}
  */
 export default class TitleScreenState extends State {
+	timer = new Timer();
+	isPromptVisible = true;
+
 	/** @type {Animation<Sprite> | undefined} */
 	intro;
 
@@ -31,12 +40,18 @@ export default class TitleScreenState extends State {
 	 */
 	enter(props) {
 		super.enter(props);
+		this.game.sounds.play(MusicName.TitleScreen);
 
 		const sheet = this.game.images.get(SpriteSheetsName.TitleScreen);
 		const { foreground } = Sprite.loadByConfig(sheet, titleScreenSpriteConfig);
 
-		this.intro = new Animation(foreground.slice(0, -3), 0.08, 1);
-		this.fingerWag = new Animation(foreground.slice(-3), 0.12);
+		this.intro = new Animation(foreground.slice(0, -3), 0.06, 1);
+		this.fingerWag = new Animation(foreground.slice(-3), 0.45);
+
+		//To make the "PLAY [ ENTER ]" prompt blink every 0.8 seconds
+		this.timer.every(0.8, () => {
+			this.isPromptVisible = !this.isPromptVisible;
+		});
 	}
 
 	/**
@@ -44,6 +59,8 @@ export default class TitleScreenState extends State {
 	 * @returns {void}
 	 */
 	update(dt) {
+		this.timer.update(dt);
+
 		const { input, stateMachine } = this.game;
 
 		if (input.isKeyPressed(Input.KEYS.ENTER)) {
@@ -72,11 +89,19 @@ export default class TitleScreenState extends State {
 		context.save();
 		context.fillStyle = "white";
 		context.textAlign = "center";
-		context.font = "12px sans-serif";
+		context.font = "15px Joystix";
+		context.shadowColor = "#161025";
+		context.shadowOffsetX = 3;
+		context.shadowOffsetY = 3;
+
+		if (this.isPromptVisible) {
+			context.fillText("PLAY [ ENTER ]", CANVAS_WIDTH / 2, CANVAS_HEIGHT - 35);
+		}
+
 		context.fillText(
-			"Enter to play · I for instructions",
+			"INSTRUCTIONS [ I ]",
 			CANVAS_WIDTH / 2,
-			CANVAS_HEIGHT - 16,
+			CANVAS_HEIGHT - 10,
 		);
 		context.restore();
 	}

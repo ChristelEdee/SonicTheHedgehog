@@ -19,7 +19,7 @@ export const SpriteSheetsName = {
 
 export const ImageName = {
 	TitleScreenBackground: "title-screen-background",
-}
+};
 
 export const TileName = {
 	TwoHops: "two-hops",

@@ -68,8 +68,8 @@ export const imageDefinitions = [
 	{
 		name: ImageName.TitleScreenBackground,
 		path: "./assets/images/Title/title-screen-background.png",
-		width: 1920,
-		height: 1080,
+		width: 455,
+		height: 256,
 	},
 
 	//----------- TILES ------------------

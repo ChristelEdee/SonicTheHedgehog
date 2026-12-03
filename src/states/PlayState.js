@@ -205,8 +205,12 @@ export default class PlayState extends State {
 	 */
 	updateGoalSequence(dt, sign) {
 		const hasExited = this.updateGoalRun(dt, sign.bottomY);
-		if (sign.update(dt) && hasExited) {
-			this.game.stateMachine.change(StateName.Victory);
+		if (sign.update(dt) && hasExited && this.tileMap) {
+			this.game.stateMachine.change(StateName.LevelResults, {
+				score: this.tileMap.score,
+				rings: this.tileMap.ringCount,
+				secondsLeft: Math.ceil(this.timeRemaining),
+			});
 		}
 	}
 

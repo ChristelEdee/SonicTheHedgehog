@@ -38,8 +38,6 @@ export default class InstructionsState extends State {
 		const { input, stateMachine } = this.game;
 		if (input.isKeyPressed(Input.KEYS.ESCAPE)) {
 			stateMachine.change(StateName.TitleScreen);
-		} else if (input.isKeyPressed(Input.KEYS.ENTER)) {
-			stateMachine.change(StateName.Play);
 		}
 	}
 
@@ -125,11 +123,9 @@ export default class InstructionsState extends State {
 		context.fillStyle = "#0c193c";
 		context.fillRect(0, 259, CANVAS_WIDTH, CANVAS_HEIGHT - 259);
 		context.font = "9px Joystix, monospace";
-		context.fillStyle = "#fff";
-		context.fillText("ESC  TITLE", 16, 269);
-		context.textAlign = "right";
+		context.textAlign = "center";
 		context.fillStyle = "#fff34c";
-		context.fillText("ENTER  PLAY", CANVAS_WIDTH - 16, 269);
+		context.fillText("ESC  RETURN TO TITLE", CANVAS_WIDTH / 2, 269);
 		context.restore();
 	}
 }

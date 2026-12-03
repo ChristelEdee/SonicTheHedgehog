@@ -78,7 +78,7 @@ export default class InstructionsState extends State {
 		});
 
 		context.fillStyle = "#eaf3ff";
-		context.font = "10px sans-serif";
+		context.font = "8px sans-serif";
 		context.fillText("Hold A or D to build up to a run.", 24, 159);
 		context.fillText("Avoid spikes and fireballs. Jump onto Badniks", 164, 83);
 		context.fillText("to defeat them.", 164, 96);

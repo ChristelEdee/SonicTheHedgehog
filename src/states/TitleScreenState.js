@@ -2,7 +2,6 @@ import Animation from "@lib/Animation.js";
 import Input from "@lib/Input.js";
 import Sprite from "@lib/Sprite.js";
 import State from "@lib/State.js";
-import Timer from "@lib/Timer.js";
 import {
 	CANVAS_HEIGHT,
 	CANVAS_WIDTH,
@@ -15,14 +14,18 @@ import {
 	StateName,
 } from "@src/enums.js";
 
+const menuOptions = [
+	{ label: "START", state: StateName.Play },
+	{ label: "INSTRUCTIONS", state: StateName.Instructions },
+];
+
 /**
  * Shows the animated title until the player starts the game or opens the instructions.
  *
  * @extends {State<unknown>}
  */
 export default class TitleScreenState extends State {
-	timer = new Timer();
-	isPromptVisible = true;
+	selectedOption = 0;
 
 	/** @type {Animation<Sprite> | undefined} */
 	intro;
@@ -40,6 +43,7 @@ export default class TitleScreenState extends State {
 	 */
 	enter(props) {
 		super.enter(props);
+		this.selectedOption = 0;
 		this.game.sounds.play(MusicName.TitleScreen);
 
 		const sheet = this.game.images.get(SpriteSheetsName.TitleScreen);
@@ -47,11 +51,6 @@ export default class TitleScreenState extends State {
 
 		this.intro = new Animation(foreground.slice(0, -3), 0.06, 1);
 		this.fingerWag = new Animation(foreground.slice(-3), 0.45);
-
-		//To make the "PLAY [ ENTER ]" prompt blink every 0.8 seconds
-		this.timer.every(0.8, () => {
-			this.isPromptVisible = !this.isPromptVisible;
-		});
 	}
 
 	/**
@@ -59,17 +58,19 @@ export default class TitleScreenState extends State {
 	 * @returns {void}
 	 */
 	update(dt) {
-		this.timer.update(dt);
-
 		const { input, stateMachine } = this.game;
+		if (input.isKeyPressed(Input.KEYS.W)) {
+			this.selectedOption = 0;
+		} else if (input.isKeyPressed(Input.KEYS.S)) {
+			this.selectedOption = 1;
+		}
 
 		if (input.isKeyPressed(Input.KEYS.ENTER)) {
-			stateMachine.change(StateName.Play);
-		} else if (input.isKeyPressed(Input.KEYS.I)) {
-			stateMachine.change(StateName.Instructions);
-		} else {
-			this.activeAnimation?.update(dt);
+			stateMachine.change(menuOptions[this.selectedOption].state);
+			return;
 		}
+
+		this.activeAnimation?.update(dt);
 	}
 
 	/**
@@ -87,21 +88,28 @@ export default class TitleScreenState extends State {
 		frame.render(context, (CANVAS_WIDTH - frame.width) / 2, frameY);
 
 		context.save();
-		context.fillStyle = "white";
 		context.textAlign = "center";
-		context.font = "15px Joystix";
+		context.font = "14px Joystix, monospace";
 		context.shadowColor = "#161025";
 		context.shadowOffsetX = 3;
 		context.shadowOffsetY = 3;
 
-		if (this.isPromptVisible) {
-			context.fillText("PLAY [ ENTER ]", CANVAS_WIDTH / 2, CANVAS_HEIGHT - 35);
-		}
+		menuOptions.forEach(({ label }, index) => {
+			const selected = index === this.selectedOption;
+			context.fillStyle = selected ? "#fff34c" : "#fff";
+			context.fillText(
+				selected ? `> ${label} <` : label,
+				CANVAS_WIDTH / 2,
+				CANVAS_HEIGHT - 55 + index * 20,
+			);
+		});
 
+		context.fillStyle = "#fff";
+		context.font = "8px Joystix, monospace";
 		context.fillText(
-			"INSTRUCTIONS [ I ]",
+			"W / S  SELECT     ENTER  CONFIRM",
 			CANVAS_WIDTH / 2,
-			CANVAS_HEIGHT - 10,
+			CANVAS_HEIGHT - 14,
 		);
 		context.restore();
 	}

@@ -4,6 +4,7 @@
 import {
 	CharacterName,
 	FontName,
+	ImageName,
 	MusicName,
 	SoundName,
 	SpriteSheetsName,
@@ -62,6 +63,13 @@ export const imageDefinitions = [
 		path: "./assets/images/Title/title-screen-sprites_bg_removed.png",
 		width: 1072,
 		height: 3413,
+	},
+
+	{
+		name: ImageName.TitleScreenBackground,
+		path: "./assets/images/Title/title-screen-background.png",
+		width: 1920,
+		height: 1080,
 	},
 
 	//----------- TILES ------------------

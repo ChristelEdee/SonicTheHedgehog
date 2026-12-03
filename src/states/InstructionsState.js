@@ -1,7 +1,7 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config/config.js";
-import { ImageName, StateName } from "@src/enums.js";
+import { ImageName, MusicName, StateName } from "@src/enums.js";
 import Ring from "@src/objects/Ring.js";
 import PlayState from "./PlayState.js";
 
@@ -16,6 +16,20 @@ const controls = [
  * Teaches the controls and the goal before the first game.
  */
 export default class InstructionsState extends State {
+	/**
+	 * @returns {void}
+	 */
+	enter() {
+		this.game.sounds.play(MusicName.InstructionsScreen);
+	}
+
+	/**
+	 * @returns {void}
+	 */
+	exit() {
+		this.game.sounds.stop(MusicName.InstructionsScreen);
+	}
+
 	/**
 	 * @param {number} _dt Elapsed seconds.
 	 * @returns {void}

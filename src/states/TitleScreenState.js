@@ -54,6 +54,13 @@ export default class TitleScreenState extends State {
 	}
 
 	/**
+	 * Stops the Title screen music.
+	 */
+	exit() {
+		this.game.sounds.stop(MusicName.TitleScreen);
+	}
+
+	/**
 	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
 	 */

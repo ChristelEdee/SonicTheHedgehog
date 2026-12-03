@@ -16,7 +16,7 @@ import Tilemap from "@src/services/Map.js";
  * Draws the opening view of the level.
  */
 export default class PlayState extends State {
-	static TIME_LIMIT = 40;
+	static TIME_LIMIT = 90;
 	timeRemaining = PlayState.TIME_LIMIT;
 
 	/** @type {Tilemap | undefined} */

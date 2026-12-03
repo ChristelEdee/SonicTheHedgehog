@@ -2,16 +2,13 @@ import Animation from "@lib/Animation.js";
 import { isAABBCollision } from "@lib/Collision.js";
 import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
-import {
-	enemySpriteConfig,
-	objectSpriteConfig,
-	signSpritesConfig,
-} from "@src/config/config.js";
+import { enemySpriteConfig, objectSpriteConfig } from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
 import Crabmeat from "@src/entities/enemies/Crabmeat.js";
 import Fireball from "@src/entities/enemies/Fireball.js";
 import Motobug from "@src/entities/enemies/Motobug.js";
 import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
+import GoalSign from "@src/objects/GoalSign.js";
 import Powerup from "@src/objects/Powerup.js";
 import Ring from "@src/objects/Ring.js";
 import Tile from "./Tile.js";
@@ -20,6 +17,9 @@ import Tile from "./Tile.js";
  * Drawable tile layers, with each layer stored in a flat array.
  */
 export default class Tilemap {
+	/** @type {GoalSign | undefined} */
+	goalSign;
+
 	/** @type {Ring[]} */
 	rings = [];
 	ringCount = 0;
@@ -345,18 +345,7 @@ export default class Tilemap {
 					const sheet = this.services.images.get(
 						SpriteSheetsName.CommonObjects,
 					);
-					const frame = signSpritesConfig.eggmanSpin[0];
-					this.objectSprites.push({
-						sprite: new Sprite(
-							sheet,
-							frame.x,
-							frame.y,
-							frame.width,
-							frame.height,
-						),
-						x,
-						y,
-					});
+					this.goalSign = new GoalSign(sheet, x, y);
 					break;
 				}
 			}
@@ -556,6 +545,7 @@ export default class Tilemap {
 		for (const { sprite, x, y } of this.objectSprites) {
 			sprite.render(context, x, y);
 		}
+		this.goalSign?.render(context);
 		for (const enemy of [...this.motobugs, ...this.crabmeats]) {
 			enemy.render(context);
 		}

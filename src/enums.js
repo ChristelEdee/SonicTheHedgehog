@@ -5,6 +5,7 @@ export const StateName = {
 	Instructions: "instructions",
 	Play: "play",
 	GameOver: "game-over",
+	Victory: "victory",
 };
 
 export const FontName = {

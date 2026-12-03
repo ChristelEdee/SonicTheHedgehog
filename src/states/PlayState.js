@@ -140,15 +140,19 @@ export default class PlayState extends State {
 		context.shadowColor = "#161025";
 		context.shadowOffsetX = 1;
 		context.shadowOffsetY = 1;
-		context.fillStyle = "#ffffff";
+		context.fillStyle = "#fff34c";
 		context.fillText("SCORE", 8, 8);
 		context.textAlign = "right";
+		context.fillStyle = "#fff";
 		context.fillText(String(this.tileMap.score), 130, 8);
 
 		const secondsLeft = Math.ceil(this.timeRemaining);
 		const minutes = Math.floor(secondsLeft / 60);
 		const seconds = String(secondsLeft % 60).padStart(2, "0");
 		context.textAlign = "left";
+		context.shadowColor = "#161025";
+		context.shadowOffsetX = 1;
+		context.shadowOffsetY = 1;
 		context.fillStyle = "#fff34c";
 		context.fillText("TIME", 8, 28);
 		context.textAlign = "right";

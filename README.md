@@ -56,22 +56,22 @@ Since this is a _simplified_ version, there will no implementation of loops and 
 
 ## 🤖 State Diagram
 
-This contract doesn't include **Entity state machine**, so only the game states need a diagram.
+The diagram shows the current game states. On the title screen, use W and S to select an option and Enter to confirm.
 
 ```mermaid
 stateDiagram-v2
+    state "Game Over" as GameOver
+    state "Level Results" as LevelResults
+
     [*] --> Title
     Title --> Instructions: Select Instructions
-    Instructions --> Title: Escape
     Title --> Play: Select Start
-    Play --> Pause: P
-    Pause --> Play: P
-    Pause --> Title: Select Quit
+    Instructions --> Title: Esc
     Play --> Play: Lose a life, lives remain
     Play --> GameOver: Lose final life
-    Play --> Victory: Defeat Eggman
-    GameOver --> Play: Select Retry
-    GameOver --> Title: Select Title
+    GameOver --> Title: Enter
+    Play --> LevelResults: Sign settles and Sonic exits the screen
+    LevelResults --> Victory: Enter
     Victory --> Title: Enter
 ```
 

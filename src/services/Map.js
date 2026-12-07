@@ -8,6 +8,7 @@ import Crabmeat from "@src/entities/enemies/Crabmeat.js";
 import Fireball from "@src/entities/enemies/Fireball.js";
 import Motobug from "@src/entities/enemies/Motobug.js";
 import { SoundName, SpriteSheetsName, TileName } from "@src/enums.js";
+import GoalSign from "@src/objects/GoalSign.js";
 import Powerup from "@src/objects/Powerup.js";
 import Ring from "@src/objects/Ring.js";
 import Tile from "./Tile.js";
@@ -16,6 +17,9 @@ import Tile from "./Tile.js";
  * Drawable tile layers, with each layer stored in a flat array.
  */
 export default class Tilemap {
+	/** @type {GoalSign | undefined} */
+	goalSign;
+
 	/** @type {Ring[]} */
 	rings = [];
 	ringCount = 0;
@@ -337,13 +341,13 @@ export default class Tilemap {
 						sprites.lifeMonitorBreak,
 					);
 					break;
-				case "sign-frames.png":
-					this.objectSprites.push({
-						sprite: sprites.signs[0],
-						x,
-						y: y - this.tileHeight,
-					});
+				case "sign.png": {
+					const sheet = this.services.images.get(
+						SpriteSheetsName.CommonObjects,
+					);
+					this.goalSign = new GoalSign(sheet, x, y);
 					break;
+				}
 			}
 		}
 	}
@@ -541,6 +545,7 @@ export default class Tilemap {
 		for (const { sprite, x, y } of this.objectSprites) {
 			sprite.render(context, x, y);
 		}
+		this.goalSign?.render(context);
 		for (const enemy of [...this.motobugs, ...this.crabmeats]) {
 			enemy.render(context);
 		}

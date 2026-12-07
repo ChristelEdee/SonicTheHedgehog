@@ -5,6 +5,8 @@ export const StateName = {
 	Instructions: "instructions",
 	Play: "play",
 	GameOver: "game-over",
+	LevelResults: "level-results",
+	Victory: "victory",
 };
 
 export const FontName = {
@@ -13,6 +15,7 @@ export const FontName = {
 
 export const SpriteSheetsName = {
 	Objects2: "objects2",
+	CommonObjects: "common-objects",
 	Badniks: "badniks",
 	TitleScreen: "title-screen",
 };

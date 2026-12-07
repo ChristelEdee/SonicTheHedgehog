@@ -60,6 +60,13 @@ export const imageDefinitions = [
 	},
 
 	{
+		name: SpriteSheetsName.CommonObjects,
+		path: "./assets/images/objects/common_objects.png",
+		width: 712,
+		height: 1014,
+	},
+
+	{
 		name: SpriteSheetsName.TitleScreen,
 		path: "./assets/images/Title/title-screen-sprites_bg_removed.png",
 		width: 1072,

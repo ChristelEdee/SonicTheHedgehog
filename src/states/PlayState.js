@@ -2,10 +2,16 @@ import Sprite from "@lib/Sprite.js";
 import State from "@lib/State.js";
 import { DEBUG_TOGGLE_KEY, objectSpriteConfig } from "@src/config/config.js";
 import { map } from "@src/config/map.js";
+import {
+	getGravity,
+	PlayerSettings,
+	toPixels,
+} from "@src/config/PlayerSettings.js";
 import Sonic from "@src/entities/Sonic.js";
 import {
 	MusicName,
 	PlayerStateName,
+	SoundName,
 	SpriteSheetsName,
 	StateName,
 } from "@src/enums.js";
@@ -70,45 +76,173 @@ export default class PlayState extends State {
 	 * @returns {void}
 	 */
 	update(dt) {
-		const { debug, input } = this.game;
-
-		// --- TIMER ----
-		this.timeRemaining = Math.max(0, this.timeRemaining - dt);
-		if (this.timeRemaining <= 1e-9 && this.player && !this.player.isDead) {
-			this.timeRemaining = 0;
-			this.player.invincibilityPowerupTime = 0;
-			this.player.stateMachine.change(PlayerStateName.Death);
+		const sign = this.tileMap?.goalSign;
+		if (sign?.isSpinning) {
+			this.updateGoalSequence(dt, sign);
 			return;
 		}
 
-		this.player?.update(dt);
-		if (this.player?.isDead && this.camera) {
-			// Wait until the entire death sprite is below the current view.
-			const frame = this.player.getAnimation("death").getCurrentFrame();
-			const spriteTop =
-				this.player.position.y + this.player.dimensions.y - frame.height;
-			if (spriteTop >= this.camera.y + this.camera.viewportHeight + 1) {
-				if (this.player.map.lifeCount === 0) {
-					this.game.stateMachine.change(StateName.GameOver);
-					return;
-				}
-				if (this.timeRemaining <= 1e-9) {
-					this.timeRemaining = PlayState.TIME_LIMIT;
-				}
-				this.player.respawn(map.spawn.x, map.spawn.y);
-				this.camera.snapToPlayer();
-				this.game.sounds.play(MusicName.GreenHillZone);
-			}
-		} else if (this.player) {
-			this.tileMap?.update(dt, this.player);
-			if (!this.player.isDead) {
-				this.camera?.update(dt);
-			}
+		if (this.updateTimer(dt) || this.updatePlayerAndWorld(dt)) {
+			return;
 		}
 
+		const { debug, input } = this.game;
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);
 		}
+	}
+
+	/**
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {boolean} Whether time expired and triggered a death this frame.
+	 */
+	updateTimer(dt) {
+		this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+		const player = this.player;
+		if (this.timeRemaining > 1e-9 || !player || player.isDead) {
+			return false;
+		}
+
+		this.timeRemaining = 0;
+		player.invincibilityPowerupTime = 0;
+		player.stateMachine.change(PlayerStateName.Death);
+		return true;
+	}
+
+	/**
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {boolean} Whether a goal sequence or Game Over interrupted play.
+	 */
+	updatePlayerAndWorld(dt) {
+		const player = this.player;
+		if (!player) {
+			return false;
+		}
+
+		const previousCenter = player.position.x + player.dimensions.x / 2;
+		player.update(dt);
+		if (this.tryStartGoalSequence(dt, player, previousCenter)) {
+			return true;
+		}
+
+		if (player.isDead && this.camera) {
+			return this.updateDeath(player, this.camera);
+		}
+
+		this.tileMap?.update(dt, player);
+		if (!player.isDead) {
+			this.camera?.update(dt);
+		}
+		return false;
+	}
+
+	/**
+	 * @param {Player} player Sonic during the death animation.
+	 * @param {Camera} camera Current camera.
+	 * @returns {boolean} Whether the game changed to Game Over.
+	 */
+	updateDeath(player, camera) {
+		// Wait until the entire death sprite is below the current view.
+		const frame = player.getAnimation("death").getCurrentFrame();
+		const spriteTop = player.position.y + player.dimensions.y - frame.height;
+		if (spriteTop < camera.y + camera.viewportHeight + 1) {
+			return false;
+		}
+
+		if (player.map.lifeCount === 0) {
+			this.game.stateMachine.change(StateName.GameOver);
+			return true;
+		}
+
+		if (this.timeRemaining <= 1e-9) {
+			this.timeRemaining = PlayState.TIME_LIMIT;
+		}
+		player.respawn(map.spawn.x, map.spawn.y);
+		camera.snapToPlayer();
+		this.game.sounds.play(MusicName.GreenHillZone);
+		return false;
+	}
+
+	/**
+	 * @param {number} dt Elapsed seconds.
+	 * @param {Player} player Sonic after this frame's movement.
+	 * @param {number} previousCenter Sonic's horizontal center before moving.
+	 * @returns {boolean} Whether Sonic crossed the post and started the sequence.
+	 */
+	tryStartGoalSequence(dt, player, previousCenter) {
+		const sign = this.tileMap?.goalSign;
+		const center = player.position.x + player.dimensions.x / 2;
+		if (
+			!sign ||
+			player.isDead ||
+			previousCenter >= sign.centerX ||
+			center < sign.centerX
+		) {
+			return false;
+		}
+
+		sign.isSpinning = true;
+		player.facingRight = true;
+		player.velocity.y = Math.max(0, player.velocity.y);
+		player.stateMachine.change(PlayerStateName.Running);
+		player.getAnimation("run").refresh();
+		if (this.camera) {
+			this.camera.update(dt);
+			// Whole-pixel coordinates keep the world fixed as Sonic moves.
+			this.camera.x = Math.round(this.camera.x);
+			this.camera.y = Math.round(this.camera.y);
+		}
+		this.game.sounds.stop(MusicName.GreenHillZone);
+		this.game.sounds.stop(MusicName.Invincibile);
+		this.game.sounds.play(SoundName.Sign);
+		this.game.sounds.play(MusicName.ZoneClear);
+		return true;
+	}
+
+	/**
+	 * @param {number} dt Elapsed seconds.
+	 * @param {import("@src/objects/GoalSign.js").default} sign Active goal post.
+	 */
+	updateGoalSequence(dt, sign) {
+		const hasExited = this.updateGoalRun(dt, sign.bottomY);
+		if (sign.update(dt) && hasExited && this.tileMap) {
+			this.game.stateMachine.change(StateName.LevelResults, {
+				score: this.tileMap.score,
+				rings: this.tileMap.ringCount,
+				secondsLeft: Math.ceil(this.timeRemaining),
+			});
+		}
+	}
+
+	/**
+	 * Runs Sonic out of the locked camera view during the goal sequence.
+	 * @param {number} dt Elapsed seconds.
+	 * @param {number} groundY Ground height at the goal post.
+	 * @returns {boolean} Whether Sonic is fully offscreen.
+	 */
+	updateGoalRun(dt, groundY) {
+		const { player, camera } = this;
+		if (!player || !camera) {
+			return true;
+		}
+
+		const animation = player.getAnimation("run");
+		const viewRight = camera.x + camera.viewportWidth;
+		const spriteLeft = () =>
+			Math.round(player.position.x) +
+			(player.dimensions.x - animation.getCurrentFrame().width) / 2;
+		if (spriteLeft() >= viewRight) {
+			return true;
+		}
+
+		player.position.x += toPixels(PlayerSettings.runSpeed) * dt;
+		player.velocity.y += getGravity() * dt;
+		player.position.y = Math.min(
+			player.position.y + player.velocity.y * dt,
+			groundY - player.dimensions.y,
+		);
+		animation.update(dt);
+		return spriteLeft() >= viewRight;
 	}
 
 	/**

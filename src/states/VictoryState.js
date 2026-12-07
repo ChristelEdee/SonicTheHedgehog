@@ -39,7 +39,11 @@ export default class VictoryState extends State {
 		context.textAlign = "center";
 		context.fillStyle = "#fff34c";
 		context.font = "20px Joystix, monospace";
-		context.fillText("YOU WIN!!!", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
+		context.fillText(
+			"Eggman Boss coming soon...",
+			CANVAS_WIDTH / 2,
+			CANVAS_HEIGHT / 2,
+		);
 		context.fillStyle = "#fff";
 		context.font = "9px Joystix, monospace";
 		context.fillText(

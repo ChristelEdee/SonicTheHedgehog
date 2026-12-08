@@ -12,11 +12,11 @@ const RANK_REVEAL_DURATION = 0.55;
 // Green Hill offers 11,000 ring points and 4,900 gameplay points before time.
 // S rewards a strong collection and combat run with time left on the clock.
 const ranks = [
-	{ letter: "S", minimum: 12000, light: "#f5fcff", dark: "#9ab7d4" },
-	{ letter: "A", minimum: 10500, light: "#ffe88a", dark: "#d59624" },
-	{ letter: "B", minimum: 7000, light: "#b3f588", dark: "#479d46" },
-	{ letter: "C", minimum: 3000, light: "#dfd3b8", dark: "#b8a487" },
-	{ letter: "D", minimum: 1500, light: "#9b9da6", dark: "#4b4d57" },
+	{ letter: "S", minimum: 12500, light: "#f5fcff", dark: "#9ab7d4" },
+	{ letter: "A", minimum: 10100, light: "#ffe88a", dark: "#d59624" },
+	{ letter: "B", minimum: 8000, light: "#b3f588", dark: "#479d46" },
+	{ letter: "C", minimum: 5000, light: "#dfd3b8", dark: "#b8a487" },
+	{ letter: "D", minimum: 2500, light: "#9b9da6", dark: "#4b4d57" },
 	{ letter: "E", minimum: 0, light: "#bb865b", dark: "#784520" },
 ];
 

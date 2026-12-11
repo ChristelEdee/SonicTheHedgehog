@@ -209,6 +209,7 @@ export default class PlayState extends State {
 			this.game.stateMachine.change(StateName.LevelResults, {
 				score: this.tileMap.score,
 				rings: this.tileMap.ringCount,
+				lives: this.tileMap.lifeCount,
 				secondsLeft: Math.ceil(this.timeRemaining),
 			});
 		}
@@ -299,7 +300,10 @@ export default class PlayState extends State {
 		context.font = "14px Joystix, monospace";
 		context.textAlign = "left";
 		context.textBaseline = "top";
-		context.fillStyle = "#fff34c";
+		context.shadowColor = "#161025";
+		context.shadowOffsetX = 1;
+		context.shadowOffsetY = 1;
+		context.fillStyle = "#cb0c0c";
 		context.fillText("RINGS", 8, 48);
 		context.fillStyle = "#fff";
 		context.textAlign = "right";

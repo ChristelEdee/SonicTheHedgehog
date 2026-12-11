@@ -22,14 +22,14 @@ const ranks = [
 
 /**
  * Shows the score breakdown for the completed level.
- * @extends {State<{ score: number, rings: number, secondsLeft: number }>}
+ * @extends {State<BossEntryStats & { score: number, secondsLeft: number }>}
  */
 export default class LevelResultsState extends State {
 	timer = new Timer();
 	isPromptVisible = true;
 	revealTime = 0;
 
-	/** @param {{ score: number, rings: number, secondsLeft: number }} props Final level stats. */
+	/** @param {BossEntryStats & { score: number, secondsLeft: number }} props Final level stats. */
 	enter(props) {
 		super.enter(props);
 		this.isPromptVisible = true;
@@ -54,7 +54,8 @@ export default class LevelResultsState extends State {
 		this.revealTime += dt;
 
 		if (this.game.input.isKeyPressed(Input.KEYS.ENTER)) {
-			this.game.stateMachine.change(StateName.Boss);
+			const { rings, lives } = this.activeProps;
+			this.game.stateMachine.change(StateName.Boss, { rings, lives });
 		}
 	}
 

@@ -1,12 +1,15 @@
+import Sprite from "@lib/Sprite.js";
 import State from "@lib/State.js";
 import { bossArena } from "@src/config/bossArena.js";
 import { DEBUG_TOGGLE_KEY, objectSpriteConfig } from "@src/config/config.js";
 import Sonic from "@src/entities/Sonic.js";
 import { MusicName, SpriteSheetsName, StateName } from "@src/enums.js";
-import Sprite from "@lib/Sprite.js";
 import Tilemap from "@src/services/Map.js";
 
-/** Runs the boss arena in a fixed, canvas-sized view. */
+/**
+ * Runs the boss arena in a fixed, canvas-sized view.
+ * @extends {State<Partial<BossEntryStats>>}
+ */
 export default class BossState extends State {
 	/** @type {Tilemap | undefined} */
 	tileMap;
@@ -16,7 +19,7 @@ export default class BossState extends State {
 
 	/**
 	 * Builds the map when entering the boss arena.
-	 * @param {Record<string, never>} props Transition data.
+	 * @param {Partial<BossEntryStats>} props Inventory from Green Hill, if supplied.
 	 * @returns {void}
 	 */
 	enter(props) {
@@ -34,6 +37,8 @@ export default class BossState extends State {
 		);
 
 		this.tileMap = new Tilemap(this.game, bossArena);
+		this.tileMap.ringCount = props.rings ?? this.tileMap.ringCount;
+		this.tileMap.lifeCount = props.lives ?? this.tileMap.lifeCount;
 
 		const player = new Sonic(
 			this.game,

@@ -22,6 +22,9 @@ import type TileService from "./services/Tile.js";
 // };
 
 declare global {
+	/** Player inventory carried from Green Hill into the boss arena. */
+	type BossEntryStats = { rings: number; lives: number };
+
 	// Runtime class aliases used by JSDoc across the application.
 	type Camera = CameraService;
 	type Canvas = CanvasValue;

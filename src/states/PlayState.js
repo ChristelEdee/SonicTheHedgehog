@@ -280,6 +280,8 @@ export default class PlayState extends State {
 		context.fillStyle = "#fff";
 		context.fillText(String(this.tileMap.score), 130, 8);
 
+		//------ TIMER -------
+
 		const secondsLeft = Math.ceil(this.timeRemaining);
 		const minutes = Math.floor(secondsLeft / 60);
 		const seconds = String(secondsLeft % 60).padStart(2, "0");
@@ -297,10 +299,7 @@ export default class PlayState extends State {
 		context.font = "14px Joystix, monospace";
 		context.textAlign = "left";
 		context.textBaseline = "top";
-		context.shadowColor = "#161025";
-		context.shadowOffsetX = 1;
-		context.shadowOffsetY = 1;
-		context.fillStyle = "#ca0606";
+		context.fillStyle = "#fff34c";
 		context.fillText("RINGS", 8, 48);
 		context.fillStyle = "#fff";
 		context.textAlign = "right";
@@ -316,6 +315,7 @@ export default class PlayState extends State {
 		context.fillText("SONIC", 26, lifeY);
 		context.fillStyle = "#fff";
 		context.fillText(`x ${this.tileMap.lifeCount}`, 26, lifeY + 8);
+
 		context.restore();
 	}
 }

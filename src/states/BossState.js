@@ -1,8 +1,9 @@
 import State from "@lib/State.js";
 import { bossArena } from "@src/config/bossArena.js";
-import { DEBUG_TOGGLE_KEY } from "@src/config/config.js";
+import { DEBUG_TOGGLE_KEY, objectSpriteConfig } from "@src/config/config.js";
 import Sonic from "@src/entities/Sonic.js";
-import { MusicName, StateName } from "@src/enums.js";
+import { MusicName, SpriteSheetsName, StateName } from "@src/enums.js";
+import Sprite from "@lib/Sprite.js";
 import Tilemap from "@src/services/Map.js";
 
 /** Runs the boss arena in a fixed, canvas-sized view. */
@@ -22,6 +23,15 @@ export default class BossState extends State {
 		super.enter(props);
 
 		this.game.sounds.play(MusicName.Robotnik);
+
+		const { x, y, width, height } = objectSpriteConfig.lifeIcon[0];
+		this.lifeIcon = new Sprite(
+			this.game.images.get(SpriteSheetsName.Objects2),
+			x,
+			y,
+			width,
+			height,
+		);
 
 		this.tileMap = new Tilemap(this.game, bossArena);
 
@@ -81,12 +91,15 @@ export default class BossState extends State {
 			this.game.stateMachine.change(StateName.GameOver);
 			return;
 		}
-
 		player.respawn(bossArena.spawn.x, bossArena.spawn.y);
 	}
 
 	/** @param {CanvasRenderingContext2D} context Rendering context. */
 	render(context) {
+		if (!this.tileMap || !this.player || !this.lifeIcon) {
+			return;
+		}
+
 		const { width, height } = this.game.canvas;
 		context.save();
 		context.fillStyle = "#1c77cd";
@@ -94,5 +107,43 @@ export default class BossState extends State {
 		context.restore();
 		this.tileMap?.render(context);
 		this.player?.render(context);
+
+		context.save();
+
+		//----- SCORE ------
+		context.font = "14px Joystix, monospace";
+		context.textAlign = "left";
+		context.textBaseline = "top";
+		context.shadowColor = "#161025";
+		context.shadowOffsetX = 1;
+		context.shadowOffsetY = 1;
+		context.fillStyle = "#fff34c";
+		context.fillText("SCORE", 8, 8);
+		context.textAlign = "right";
+		context.fillStyle = "#fff";
+		context.fillText(String(this.tileMap.score), 130, 8);
+
+		//------ RINGS-------
+		context.font = "14px Joystix, monospace";
+		context.textAlign = "left";
+		context.textBaseline = "top";
+		context.fillStyle = "#fff34c";
+		context.fillText("RINGS", 8, 48);
+		context.fillStyle = "#fff";
+		context.textAlign = "right";
+		context.fillText(String(this.tileMap.ringCount), 130, 48);
+
+		//------ LIFE COUNT -------
+		const lifeY = height - 8 - this.lifeIcon.height;
+		this.lifeIcon.render(context, 8, lifeY);
+
+		context.font = "8px Joystix, monospace";
+		context.textAlign = "left";
+		context.fillStyle = "#fff34c";
+		context.fillText("SONIC", 26, lifeY);
+		context.fillStyle = "#fff";
+		context.fillText(`x ${this.tileMap.lifeCount}`, 26, lifeY + 8);
+
+		context.restore();
 	}
 }

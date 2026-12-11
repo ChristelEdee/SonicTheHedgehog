@@ -1,0 +1,98 @@
+import State from "@lib/State.js";
+import { bossArena } from "@src/config/bossArena.js";
+import { DEBUG_TOGGLE_KEY } from "@src/config/config.js";
+import Sonic from "@src/entities/Sonic.js";
+import { MusicName, StateName } from "@src/enums.js";
+import Tilemap from "@src/services/Map.js";
+
+/** Runs the boss arena in a fixed, canvas-sized view. */
+export default class BossState extends State {
+	/** @type {Tilemap | undefined} */
+	tileMap;
+
+	/** @type {Player | undefined} */
+	player;
+
+	/**
+	 * Builds the map when entering the boss arena.
+	 * @param {Record<string, never>} props Transition data.
+	 * @returns {void}
+	 */
+	enter(props) {
+		super.enter(props);
+
+		this.game.sounds.play(MusicName.Robotnik);
+
+		this.tileMap = new Tilemap(this.game, bossArena);
+
+		const player = new Sonic(
+			this.game,
+			bossArena.spawn.x,
+			bossArena.spawn.y,
+			this.tileMap,
+		);
+
+		this.player = player;
+	}
+
+	/** Stops the arena music when leaving. */
+	exit() {
+		this.game.sounds.stop(MusicName.Robotnik);
+		super.exit();
+	}
+
+	/**
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {void}
+	 */
+	update(dt) {
+		const player = this.player;
+		if (!player) {
+			return;
+		}
+
+		player.update(dt);
+
+		if (player.isDead) {
+			this.updateDeath(player);
+			return;
+		}
+
+		this.tileMap?.update(dt, player);
+		const { debug, input } = this.game;
+		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
+			debug.setVisible(!debug.isVisible);
+		}
+	}
+
+	/**
+	 * @param {Player} player Sonic during the death animation.
+	 */
+	updateDeath(player) {
+		// Wait until the entire death sprite is below the current view.
+		const frame = player.getAnimation("death").getCurrentFrame();
+		const spriteTop = player.position.y + player.dimensions.y - frame.height;
+
+		if (spriteTop < this.game.canvas.height) {
+			return;
+		}
+
+		if (player.map.lifeCount === 0) {
+			this.game.stateMachine.change(StateName.GameOver);
+			return;
+		}
+
+		player.respawn(bossArena.spawn.x, bossArena.spawn.y);
+	}
+
+	/** @param {CanvasRenderingContext2D} context Rendering context. */
+	render(context) {
+		const { width, height } = this.game.canvas;
+		context.save();
+		context.fillStyle = "#1c77cd";
+		context.fillRect(0, 0, width, height);
+		context.restore();
+		this.tileMap?.render(context);
+		this.player?.render(context);
+	}
+}

@@ -6,6 +6,7 @@ export const StateName = {
 	Play: "play",
 	GameOver: "game-over",
 	LevelResults: "level-results",
+	Boss: "boss",
 	Victory: "victory",
 };
 

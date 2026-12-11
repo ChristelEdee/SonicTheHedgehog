@@ -54,7 +54,7 @@ export default class LevelResultsState extends State {
 		this.revealTime += dt;
 
 		if (this.game.input.isKeyPressed(Input.KEYS.ENTER)) {
-			this.game.stateMachine.change(StateName.Victory);
+			this.game.stateMachine.change(StateName.Boss);
 		}
 	}
 

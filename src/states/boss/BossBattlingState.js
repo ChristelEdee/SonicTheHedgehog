@@ -4,7 +4,7 @@ const FLIGHT_SPEED = 76;
 const CLIMB_HEIGHT = 20;
 const DIP_DEPTH = 8;
 const SWING_DURATION = 5.2;
-const SWING_AMPLITUDE = (68 * Math.PI) / 180;
+const SWING_AMPLITUDE = (85 * Math.PI) / 180;
 
 /** Flies Eggman between points on opposite sides of the arena. */
 export default class BossBattlingState extends State {

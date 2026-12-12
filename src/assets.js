@@ -225,7 +225,7 @@ export const soundDefinitions = [
 		name: SoundName.RingLoss,
 		path: "./assets/sounds/SFX/RingLoss.wav",
 		size: 2,
-		volume: 0.5,
+		volume: 0.2,
 	},
 
 	{

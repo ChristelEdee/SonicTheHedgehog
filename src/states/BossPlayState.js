@@ -2,6 +2,7 @@ import Sprite from "@lib/Sprite.js";
 import State from "@lib/State.js";
 import { bossArena } from "@src/config/bossArena.js";
 import { DEBUG_TOGGLE_KEY, objectSpriteConfig } from "@src/config/config.js";
+import Eggman from "@src/entities/enemies/Eggman.js";
 import Sonic from "@src/entities/Sonic.js";
 import { MusicName, SpriteSheetsName, StateName } from "@src/enums.js";
 import Tilemap from "@src/services/Map.js";
@@ -10,7 +11,7 @@ import Tilemap from "@src/services/Map.js";
  * Runs the boss arena in a fixed, canvas-sized view.
  * @extends {State<Partial<BossEntryStats>>}
  */
-export default class BossState extends State {
+export default class BossPlayState extends State {
 	/** @type {Tilemap | undefined} */
 	tileMap;
 
@@ -48,6 +49,12 @@ export default class BossState extends State {
 		);
 
 		this.player = player;
+		this.eggman = new Eggman(
+			this.game,
+			this.game.canvas.width,
+			88,
+			this.tileMap,
+		);
 	}
 
 	/** Stops the arena music when leaving. */
@@ -67,6 +74,7 @@ export default class BossState extends State {
 		}
 
 		player.update(dt);
+		this.eggman?.update(dt);
 
 		if (player.isDead) {
 			this.updateDeath(player);
@@ -112,6 +120,7 @@ export default class BossState extends State {
 		context.restore();
 		this.tileMap?.render(context);
 		this.player?.render(context);
+		this.eggman?.render(context);
 
 		context.save();
 

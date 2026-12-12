@@ -1,0 +1,78 @@
+import Sprite from "@lib/Sprite.js";
+import StateMachine from "@lib/StateMachine.js";
+import { eggmanSpriteConfig } from "@src/config/config.js";
+import { CharacterName, EggmanStateName } from "@src/enums.js";
+import GameObject from "@src/GameObject.js";
+import BossEnteringState from "@src/states/boss/BossEnteringState.js";
+
+/** Eggman and his flying machine. */
+export default class Eggman extends GameObject {
+	facingRight = false;
+
+	//Used when boss gets hurt by player
+	invincibleTime = 0;
+
+	/**
+	 * @param {GameServices} services Game services.
+	 * @param {number} x
+	 * @param {number} y
+	 * @param {TileMap} arena Arena the boss moves through.
+	 * @param {string} [character=CharacterName.Eggman] Character sprite set.
+	 */
+	constructor(services, x, y, arena, character = CharacterName.Eggman) {
+		const frame = eggmanSpriteConfig.eggmanOnEggmobile[0];
+		super(x, y, frame.width, frame.height);
+
+		this.services = services;
+		this.arena = arena;
+		this.character = character;
+
+		this.sprite = new Sprite(
+			services.images.get(character),
+			frame.x,
+			frame.y,
+			frame.width,
+			frame.height,
+		);
+
+		//------- States ------
+		this.stateMachine = new StateMachine();
+
+		this.stateMachine.add(
+			EggmanStateName.Entering,
+			new BossEnteringState(services, this),
+		);
+		// this.stateMachine.add(
+		// 	EggmanStateName.Battling,
+		// 	new BossBattlingState(services, this),
+		// );
+		// this.stateMachine.add(
+		// 	EggmanStateName.Leaving,
+		// 	new BossLeavingState(services, this),
+		// );
+
+		this.stateMachine.change(EggmanStateName.Entering);
+	}
+
+	/** @param {number} dt Elapsed seconds. */
+	update(dt) {
+		this.stateMachine.update(dt);
+	}
+
+	/** @param {CanvasRenderingContext2D} context Rendering context. */
+	render(context) {
+		const x = Math.round(this.position.x);
+		const y = Math.round(this.position.y);
+		if (!this.facingRight) {
+			this.sprite.render(context, x, y);
+			return;
+		}
+
+		// The Eggmobile sprite faces left on the sheet.
+		context.save();
+		context.translate(x + this.sprite.width, y);
+		context.scale(-1, 1);
+		this.sprite.render(context, 0, 0);
+		context.restore();
+	}
+}

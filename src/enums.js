@@ -83,3 +83,9 @@ export const PlayerStateName = {
 	LookingUp: "looking-up",
 	Ducking: "ducking",
 };
+
+export const EggmanStateName = {
+	Entering: "entering",
+	Battling: "battling",
+	Leaving: "leaving",
+};

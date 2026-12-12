@@ -14,6 +14,7 @@ const LINK_SPACING = 16;
 export default class Eggman extends GameObject {
 	facingRight = false;
 	ballExtension = 0;
+	ballAngle = 0;
 
 	//Used when boss gets hurt by player
 	invincibleTime = 0;
@@ -99,24 +100,21 @@ export default class Eggman extends GameObject {
 		const centerX = Math.round(this.position.x + this.dimensions.x / 2);
 		const mountY = Math.round(this.position.y + this.dimensions.y);
 		const ball = this.wreckingBall;
-		const ballY = mountY + Math.round(this.ballExtension) - ball.height;
+		const ballY = Math.round(this.ballExtension) - ball.height;
 		const link = this.chainLink;
 
 		// The mount clips the ball and chain as they emerge from the machine.
 		context.save();
+		context.translate(centerX, mountY);
+		context.rotate(this.ballAngle);
 		context.beginPath();
-		context.rect(
-			centerX - ball.width / 2,
-			mountY,
-			ball.width,
-			this.fullBallExtension,
-		);
+		context.rect(-ball.width / 2, 0, ball.width, this.fullBallExtension);
 		context.clip();
 		for (let index = CHAIN_LINKS; index >= 1; index--) {
 			const linkY = ballY - index * LINK_SPACING;
-			link.render(context, centerX - link.width / 2, linkY);
+			link.render(context, -link.width / 2, linkY);
 		}
-		ball.render(context, centerX - ball.width / 2, ballY);
+		ball.render(context, -ball.width / 2, ballY);
 		context.restore();
 	}
 }

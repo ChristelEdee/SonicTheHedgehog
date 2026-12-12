@@ -3,11 +3,14 @@ import State from "@lib/State.js";
 const FLIGHT_SPEED = 76;
 const CLIMB_HEIGHT = 20;
 const DIP_DEPTH = 8;
+const SWING_DURATION = 5.2;
+const SWING_AMPLITUDE = (68 * Math.PI) / 180;
 
 /** Flies Eggman between points on opposite sides of the arena. */
 export default class BossBattlingState extends State {
 	elapsed = 0;
 	duration = 0;
+	swingTime = 0;
 
 	/**
 	 * @param {GameServices} services Game services.
@@ -27,6 +30,8 @@ export default class BossBattlingState extends State {
 
 	/** Begins the first pass in the direction Eggman entered. */
 	enter() {
+		this.swingTime = 0;
+		this.eggman.ballAngle = 0;
 		this.startPass(this.eggman.facingRight);
 	}
 
@@ -56,6 +61,12 @@ export default class BossBattlingState extends State {
 		}
 
 		this.elapsed += dt;
+		// Swing phase is independent of flight passes and sprite direction.
+		this.swingTime = (this.swingTime + dt) % SWING_DURATION;
+		this.eggman.ballAngle =
+			SWING_AMPLITUDE *
+			Math.sin((2 * Math.PI * this.swingTime) / SWING_DURATION);
+
 		const progress = Math.min(1, this.elapsed / this.duration);
 		const eased = progress * progress * (3 - 2 * progress);
 		const { position } = this.eggman;

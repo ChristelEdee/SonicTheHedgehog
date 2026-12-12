@@ -52,7 +52,7 @@ export default class BossPlayState extends State {
 		this.eggman = new Eggman(
 			this.game,
 			this.game.canvas.width,
-			72,
+			48,
 			this.tileMap,
 		);
 	}

@@ -6,8 +6,8 @@ import GameObject from "@src/GameObject.js";
 import BossDeployingState from "@src/states/boss/BossDeployingState.js";
 import BossEnteringState from "@src/states/boss/BossEnteringState.js";
 
-const CHAIN_LINKS = 4;
-const LINK_SPACING = 12;
+const CHAIN_LINKS = 5;
+const LINK_SPACING = 16;
 
 /** Eggman and his flying machine. */
 export default class Eggman extends GameObject {

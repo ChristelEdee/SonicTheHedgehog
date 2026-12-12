@@ -8,7 +8,7 @@
 - [ ] Build one feature per branch, constantly referring to your contract to keep yourself on track.
 - [ ] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
 - [x] Push the `slice` tag before class on December 8.
-- [ ] Amend your contract and add the Playtest section by December 11.
+- [x] Amend your contract and add the Playtest section by December 11.
 - [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
 - [ ] Good luck, you got this!
 
@@ -155,8 +155,10 @@ Video shared with Vik in Teams on _date_. Our itch.io page is _link_.
 
 What our playtesters told us:
 
--
+- That the game is well advanced and easily understandable!
+
+- Sonic's acceleration/deceleration feels too slow, which makes him hard to control when platforming or after getting hurt.
 
 What we're changing because of it:
 
--
+- Sonic's acceleration/deceleration values, which I have already changed after the splice once my sister playtested. It feels way better now!

@@ -161,4 +161,4 @@ What our playtesters told us:
 
 What we're changing because of it:
 
-- Sonic's acceleration/deceleration values, which I have already changed after the splice once my sister playtested. It feels way better now!
+- Sonic's acceleration/deceleration values, which I already changed once my sister playtested when I got home. It feels way better now!

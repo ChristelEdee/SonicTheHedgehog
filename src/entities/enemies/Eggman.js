@@ -3,6 +3,7 @@ import StateMachine from "@lib/StateMachine.js";
 import { eggmanSpriteConfig } from "@src/config/config.js";
 import { CharacterName, EggmanStateName } from "@src/enums.js";
 import GameObject from "@src/GameObject.js";
+import BossBattlingState from "@src/states/boss/BossBattlingState.js";
 import BossDeployingState from "@src/states/boss/BossDeployingState.js";
 import BossEnteringState from "@src/states/boss/BossEnteringState.js";
 
@@ -54,10 +55,10 @@ export default class Eggman extends GameObject {
 			EggmanStateName.Deploying,
 			new BossDeployingState(services, this),
 		);
-		// this.stateMachine.add(
-		// 	EggmanStateName.Battling,
-		// 	new BossBattlingState(services, this),
-		// );
+		this.stateMachine.add(
+			EggmanStateName.Battling,
+			new BossBattlingState(services, this),
+		);
 		// this.stateMachine.add(
 		// 	EggmanStateName.Leaving,
 		// 	new BossLeavingState(services, this),

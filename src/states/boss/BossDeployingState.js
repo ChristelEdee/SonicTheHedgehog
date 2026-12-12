@@ -1,4 +1,5 @@
 import State from "@lib/State.js";
+import { EggmanStateName } from "@src/enums.js";
 
 const DEPLOY_SPEED = 64;
 
@@ -20,5 +21,8 @@ export default class BossDeployingState extends State {
 			eggman.fullBallExtension,
 			eggman.ballExtension + DEPLOY_SPEED * dt,
 		);
+		if (eggman.ballExtension === eggman.fullBallExtension) {
+			eggman.stateMachine.change(EggmanStateName.Battling);
+		}
 	}
 }

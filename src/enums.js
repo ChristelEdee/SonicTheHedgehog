@@ -86,6 +86,7 @@ export const PlayerStateName = {
 
 export const EggmanStateName = {
 	Entering: "entering",
+	Deploying: "deploying",
 	Battling: "battling",
 	Leaving: "leaving",
 };

@@ -3,11 +3,16 @@ import StateMachine from "@lib/StateMachine.js";
 import { eggmanSpriteConfig } from "@src/config/config.js";
 import { CharacterName, EggmanStateName } from "@src/enums.js";
 import GameObject from "@src/GameObject.js";
+import BossDeployingState from "@src/states/boss/BossDeployingState.js";
 import BossEnteringState from "@src/states/boss/BossEnteringState.js";
+
+const CHAIN_LINKS = 4;
+const LINK_SPACING = 12;
 
 /** Eggman and his flying machine. */
 export default class Eggman extends GameObject {
 	facingRight = false;
+	ballExtension = 0;
 
 	//Used when boss gets hurt by player
 	invincibleTime = 0;
@@ -27,13 +32,16 @@ export default class Eggman extends GameObject {
 		this.arena = arena;
 		this.character = character;
 
-		this.sprite = new Sprite(
+		const sprites = Sprite.loadByConfig(
 			services.images.get(character),
-			frame.x,
-			frame.y,
-			frame.width,
-			frame.height,
+			eggmanSpriteConfig,
 		);
+
+		this.sprite = sprites.eggmanOnEggmobile[0];
+		this.chainLink = sprites.chainPiece[0];
+		this.wreckingBall = sprites.hugeBall[0];
+		this.fullBallExtension =
+			this.wreckingBall.height + CHAIN_LINKS * LINK_SPACING;
 
 		//------- States ------
 		this.stateMachine = new StateMachine();
@@ -41,6 +49,10 @@ export default class Eggman extends GameObject {
 		this.stateMachine.add(
 			EggmanStateName.Entering,
 			new BossEnteringState(services, this),
+		);
+		this.stateMachine.add(
+			EggmanStateName.Deploying,
+			new BossDeployingState(services, this),
 		);
 		// this.stateMachine.add(
 		// 	EggmanStateName.Battling,
@@ -61,6 +73,7 @@ export default class Eggman extends GameObject {
 
 	/** @param {CanvasRenderingContext2D} context Rendering context. */
 	render(context) {
+		this.renderWreckingBall(context);
 		const x = Math.round(this.position.x);
 		const y = Math.round(this.position.y);
 		if (!this.facingRight) {
@@ -73,6 +86,36 @@ export default class Eggman extends GameObject {
 		context.translate(x + this.sprite.width, y);
 		context.scale(-1, 1);
 		this.sprite.render(context, 0, 0);
+		context.restore();
+	}
+
+	/** @param {CanvasRenderingContext2D} context Rendering context. */
+	renderWreckingBall(context) {
+		if (this.ballExtension <= 0) {
+			return;
+		}
+
+		const centerX = Math.round(this.position.x + this.dimensions.x / 2);
+		const mountY = Math.round(this.position.y + this.dimensions.y);
+		const ball = this.wreckingBall;
+		const ballY = mountY + Math.round(this.ballExtension) - ball.height;
+		const link = this.chainLink;
+
+		// The mount clips the ball and chain as they emerge from the machine.
+		context.save();
+		context.beginPath();
+		context.rect(
+			centerX - ball.width / 2,
+			mountY,
+			ball.width,
+			this.fullBallExtension,
+		);
+		context.clip();
+		for (let index = CHAIN_LINKS; index >= 1; index--) {
+			const linkY = ballY - index * LINK_SPACING;
+			link.render(context, centerX - link.width / 2, linkY);
+		}
+		ball.render(context, centerX - ball.width / 2, ballY);
 		context.restore();
 	}
 }

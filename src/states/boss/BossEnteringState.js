@@ -1,4 +1,5 @@
 import State from "@lib/State.js";
+import { EggmanStateName } from "@src/enums.js";
 
 const ENTRY_SPEED = 120;
 
@@ -27,6 +28,9 @@ export default class BossEnteringState extends State {
 		position.x = Math.max(this.targetX, position.x + velocity.x * dt);
 		if (position.x === this.targetX) {
 			velocity.x = 0;
+
+			//Make the wrecking ball appear
+			this.eggman.stateMachine.change(EggmanStateName.Deploying);
 		}
 	}
 }

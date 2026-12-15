@@ -3,7 +3,6 @@ import State from "@lib/State.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config/config.js";
 import { ImageName, MusicName, StateName } from "@src/enums.js";
 import Ring from "@src/objects/Ring.js";
-import PlayState from "./PlayState.js";
 
 const controls = [
 	["A / D", "Move left / right"],

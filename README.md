@@ -56,12 +56,13 @@ Since this is a _simplified_ version, there will no implementation of loops and 
 
 ## 🤖 State Diagram
 
-The diagram shows the current game states. On the title screen, use W and S to select an option and Enter to confirm.
+Use **W/S** to select an option and **Enter** to confirm on the title and pause menus. Press **P** during gameplay to pause or resume. Restart is disabled in the boss arena.
 
 ```mermaid
 stateDiagram-v2
     state "Game Over" as GameOver
     state "Level Results" as LevelResults
+    state "Boss Arena" as Boss
 
     [*] --> Title
     Title --> Instructions: Select Instructions
@@ -69,9 +70,17 @@ stateDiagram-v2
     Instructions --> Title: Esc
     Play --> Play: Lose a life, lives remain
     Play --> GameOver: Lose final life
+    Play --> Pause: P
+    Boss --> Pause: P
+    Pause --> Play: Resume Green Hill or Restart
+    Pause --> Boss: Resume boss arena
+    Pause --> Title: Quit
     GameOver --> Title: Enter
     Play --> LevelResults: Sign settles and Sonic exits the screen
-    LevelResults --> Victory: Enter
+    LevelResults --> Boss: Enter
+    Boss --> Boss: Lose a life, lives remain
+    Boss --> GameOver: Lose final life
+    Boss --> Victory: Defeat Eggman and finish celebrating
     Victory --> Title: Enter
 ```
 

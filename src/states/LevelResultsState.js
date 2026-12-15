@@ -7,14 +7,12 @@ import { ImageName, MusicName, StateName } from "@src/enums.js";
 const POINTS_PER_RING = 100;
 // Sonic 1 clear-time cutoffs, with each award scaled to 10%.
 const TIME_BONUSES = [
-	{ before: 30, points: 5000 },
-	{ before: 45, points: 1000 },
-	{ before: 60, points: 500 },
-	{ before: 90, points: 400 },
-	{ before: 120, points: 300 },
-	{ before: 180, points: 200 },
-	{ before: 240, points: 100 },
-	{ before: 300, points: 50 },
+	{ before: 35, points: 5000 },
+	{ before: 50, points: 1000 },
+	{ before: 65, points: 500 },
+	{ before: 80, points: 400 },
+	{ before: 95, points: 200 },
+	{ before: 110, points: 50 },
 ];
 const RANK_REVEAL_DELAY = 0.22;
 const RANK_REVEAL_DURATION = 0.55;

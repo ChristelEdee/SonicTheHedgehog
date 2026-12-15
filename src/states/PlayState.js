@@ -23,8 +23,7 @@ import Tilemap from "@src/services/Map.js";
  * Draws the opening view of the level.
  */
 export default class PlayState extends State {
-	static TIME_LIMIT = 90;
-	timeRemaining = PlayState.TIME_LIMIT;
+	timer = 0;
 	/** @type {number | null} */
 	deathDelay = null;
 
@@ -45,7 +44,7 @@ export default class PlayState extends State {
 	enter(props) {
 		super.enter(props);
 		this.deathDelay = null;
-		this.timeRemaining = PlayState.TIME_LIMIT;
+		this.timer = 0;
 
 		this.game.sounds.play(MusicName.GreenHillZone);
 
@@ -99,7 +98,10 @@ export default class PlayState extends State {
 			return;
 		}
 
-		if (this.updateTimer(dt) || this.updatePlayerAndWorld(dt)) {
+		if (this.player && !this.player.isDead) {
+			this.timer += dt;
+		}
+		if (this.updatePlayerAndWorld(dt)) {
 			return;
 		}
 
@@ -107,23 +109,6 @@ export default class PlayState extends State {
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);
 		}
-	}
-
-	/**
-	 * @param {number} dt Elapsed seconds.
-	 * @returns {boolean} Whether time expired and triggered a death this frame.
-	 */
-	updateTimer(dt) {
-		this.timeRemaining = Math.max(0, this.timeRemaining - dt);
-		const player = this.player;
-		if (this.timeRemaining > 1e-9 || !player || player.isDead) {
-			return false;
-		}
-
-		this.timeRemaining = 0;
-		player.invincibilityPowerupTime = 0;
-		player.stateMachine.change(PlayerStateName.Death);
-		return true;
 	}
 
 	/**
@@ -178,9 +163,6 @@ export default class PlayState extends State {
 			return true;
 		}
 
-		if (this.timeRemaining <= 1e-9) {
-			this.timeRemaining = PlayState.TIME_LIMIT;
-		}
 		player.respawn(map.spawn.x, map.spawn.y);
 		camera.snapToPlayer();
 		this.game.sounds.play(MusicName.GreenHillZone);
@@ -234,7 +216,7 @@ export default class PlayState extends State {
 				score: this.tileMap.score,
 				rings: this.tileMap.ringCount,
 				lives: this.tileMap.lifeCount,
-				secondsLeft: Math.ceil(this.timeRemaining),
+				elapsedSeconds: Math.floor(this.timer),
 			});
 		}
 	}
@@ -308,9 +290,9 @@ export default class PlayState extends State {
 
 		//------ TIMER -------
 
-		const secondsLeft = Math.ceil(this.timeRemaining);
-		const minutes = Math.floor(secondsLeft / 60);
-		const seconds = String(secondsLeft % 60).padStart(2, "0");
+		const elapsedSeconds = Math.floor(this.timer);
+		const minutes = Math.floor(elapsedSeconds / 60);
+		const seconds = String(elapsedSeconds % 60).padStart(2, "0");
 		context.textAlign = "left";
 		context.shadowColor = "#161025";
 		context.shadowOffsetX = 1;

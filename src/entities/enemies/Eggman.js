@@ -4,8 +4,10 @@ import { eggmanSpriteConfig } from "@src/config/config.js";
 import { CharacterName, EggmanStateName, SoundName } from "@src/enums.js";
 import GameObject from "@src/GameObject.js";
 import BossBattlingState from "@src/states/boss/BossBattlingState.js";
+import BossDefeatedState from "@src/states/boss/BossDefeatedState.js";
 import BossDeployingState from "@src/states/boss/BossDeployingState.js";
 import BossEnteringState from "@src/states/boss/BossEnteringState.js";
+import BossLeavingState from "@src/states/boss/BossLeavingState.js";
 
 const CHAIN_LINKS = 5;
 const LINK_SPACING = 16;
@@ -43,6 +45,7 @@ export default class Eggman extends GameObject {
 		this.sprite = sprites.eggmanOnEggmobile[0];
 		this.chainLink = sprites.chainPiece[0];
 		this.wreckingBall = sprites.hugeBall[0];
+		this.explosionFrames = sprites.explosion;
 		this.fullBallExtension =
 			this.wreckingBall.height + CHAIN_LINKS * LINK_SPACING;
 
@@ -61,10 +64,14 @@ export default class Eggman extends GameObject {
 			EggmanStateName.Battling,
 			new BossBattlingState(services, this),
 		);
-		// this.stateMachine.add(
-		// 	EggmanStateName.Leaving,
-		// 	new BossLeavingState(services, this),
-		// );
+		this.stateMachine.add(
+			EggmanStateName.Defeated,
+			new BossDefeatedState(services, this),
+		);
+		this.stateMachine.add(
+			EggmanStateName.Leaving,
+			new BossLeavingState(services, this),
+		);
 
 		this.stateMachine.change(EggmanStateName.Entering);
 	}
@@ -83,6 +90,11 @@ export default class Eggman extends GameObject {
 
 		this.lives--;
 		this.invincibleTime = 1;
+		if (this.lives === 0) {
+			this.invincibleTime = 0;
+			this.stateMachine.change(EggmanStateName.Defeated);
+			return;
+		}
 		this.services.sounds.play(SoundName.EggmanHit);
 	}
 
@@ -100,6 +112,7 @@ export default class Eggman extends GameObject {
 	/** @param {CanvasRenderingContext2D} context Rendering context. */
 	render(context) {
 		this.renderWreckingBall(context);
+		this.stateMachine.render(context);
 		if (Math.ceil(this.invincibleTime * 12) % 2 === 1) {
 			return;
 		}

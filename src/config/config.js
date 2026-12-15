@@ -177,6 +177,12 @@ export const eggmanSpriteConfig = {
 	// Repeat this link between the Eggmobile and the ball.
 	chainPiece: [{ x: 32, y: 707, width: 16, height: 16 }],
 	hugeBall: [{ x: 24, y: 651, width: 48, height: 48 }],
+	explosion: [
+		{ x: 464, y: 459, width: 16, height: 16 },
+		{ x: 488, y: 459, width: 16, height: 16 },
+		{ x: 512, y: 455, width: 24, height: 24 },
+		{ x: 544, y: 455, width: 24, height: 24 },
+	],
 };
 
 /** Frame rectangles for SpriteSheetsName.TitleScreen. @type {SpriteConfig} */

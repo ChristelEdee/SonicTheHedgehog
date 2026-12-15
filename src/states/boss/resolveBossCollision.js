@@ -52,7 +52,7 @@ export function resolveBossCollision(player, eggman) {
 	if (hitsBody) {
 		eggman.hurt();
 	}
-	if (hitsBall) {
+	if (hitsBall && eggman.lives > 0) {
 		player.hurt(box.x + box.width / 2 < ball.center.x ? -1 : 1);
 	}
 }

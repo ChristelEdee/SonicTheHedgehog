@@ -76,6 +76,13 @@ export default class BossPlayState extends State {
 
 		player.update(dt);
 		this.eggman?.update(dt);
+		if (
+			this.eggman?.lives === 0 &&
+			this.eggman.position.x >= this.game.canvas.width
+		) {
+			this.game.stateMachine.change(StateName.Victory);
+			return;
+		}
 
 		if (!player.isDead && this.eggman) {
 			resolveBossCollision(player, this.eggman);

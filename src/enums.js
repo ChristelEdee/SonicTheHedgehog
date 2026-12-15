@@ -88,5 +88,6 @@ export const EggmanStateName = {
 	Entering: "entering",
 	Deploying: "deploying",
 	Battling: "battling",
+	Defeated: "defeated",
 	Leaving: "leaving",
 };

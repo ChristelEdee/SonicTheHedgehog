@@ -152,6 +152,12 @@ export const objectSpriteConfig = {
 	lifeIcon: [{ x: 692, y: 492, width: 16, height: 16 }],
 };
 
+/** Game Over lettering in the common objects sheet. @type {SpriteConfig} */
+export const gameOverSpriteConfig = {
+	game: [{ x: 472, y: 407, width: 64, height: 16 }],
+	over: [{ x: 552, y: 407, width: 64, height: 16 }],
+};
+
 /** Frame rectangles for SpriteSheetsName.CommonObjects. @type {SpriteConfig} */
 export const signSpritesConfig = {
 	// Center each frame on the same post position because the widths vary.

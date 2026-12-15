@@ -73,6 +73,17 @@ export default class Eggman extends GameObject {
 		this.stateMachine.update(dt);
 	}
 
+	get ballMount() {
+		return {
+			x: Math.round(this.position.x + this.dimensions.x / 2),
+			y: Math.round(this.position.y + this.dimensions.y),
+		};
+	}
+
+	get ballOffsetY() {
+		return Math.round(this.ballExtension) - this.wreckingBall.height;
+	}
+
 	/** @param {CanvasRenderingContext2D} context Rendering context. */
 	render(context) {
 		this.renderWreckingBall(context);
@@ -97,15 +108,14 @@ export default class Eggman extends GameObject {
 			return;
 		}
 
-		const centerX = Math.round(this.position.x + this.dimensions.x / 2);
-		const mountY = Math.round(this.position.y + this.dimensions.y);
+		const mount = this.ballMount;
 		const ball = this.wreckingBall;
-		const ballY = Math.round(this.ballExtension) - ball.height;
+		const ballY = this.ballOffsetY;
 		const link = this.chainLink;
 
 		// The mount clips the ball and chain as they emerge from the machine.
 		context.save();
-		context.translate(centerX, mountY);
+		context.translate(mount.x, mount.y);
 		context.rotate(this.ballAngle);
 		context.beginPath();
 		context.rect(-ball.width / 2, 0, ball.width, this.fullBallExtension);

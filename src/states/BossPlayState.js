@@ -6,6 +6,7 @@ import Eggman from "@src/entities/enemies/Eggman.js";
 import Sonic from "@src/entities/Sonic.js";
 import { MusicName, SpriteSheetsName, StateName } from "@src/enums.js";
 import Tilemap from "@src/services/Map.js";
+import { resolveBossCollision } from "./boss/resolveBossCollision.js";
 
 /**
  * Runs the boss arena in a fixed, canvas-sized view.
@@ -81,6 +82,9 @@ export default class BossPlayState extends State {
 			return;
 		}
 
+		if (this.eggman) {
+			resolveBossCollision(player, this.eggman);
+		}
 		this.tileMap?.update(dt, player);
 		const { debug, input } = this.game;
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {

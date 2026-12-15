@@ -5,8 +5,8 @@
 - [x] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
 - [x] Place any assets in `assets/` and add them to `src/assets.js`.
 - [x] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
-- [ ] Build one feature per branch, constantly referring to your contract to keep yourself on track.
-- [ ] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
+- [x] Build one feature per branch, constantly referring to your contract to keep yourself on track.
+- [x] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
 - [x] Push the `slice` tag before class on December 8.
 - [x] Amend your contract and add the Playtest section by December 11.
 - [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.

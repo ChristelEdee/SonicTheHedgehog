@@ -17,7 +17,7 @@ export default class Eggman extends GameObject {
 	facingRight = false;
 	ballExtension = 0;
 	ballAngle = 0;
-	lives = 6;
+	lives = 10;
 
 	/** Seconds before Eggman can take another hit. */
 	invincibleTime = 0;
@@ -82,9 +82,16 @@ export default class Eggman extends GameObject {
 		this.stateMachine.update(dt);
 	}
 
-	/** Takes one hit when the damage cooldown has expired. */
+	get isBattling() {
+		return (
+			this.stateMachine.currentState ===
+			this.stateMachine.states.get(EggmanStateName.Battling)
+		);
+	}
+
+	/** Takes one hit when battling and the damage cooldown has expired. */
 	hurt() {
-		if (this.invincibleTime > 0 || this.lives === 0) {
+		if (!this.isBattling || this.invincibleTime > 0 || this.lives === 0) {
 			return;
 		}
 

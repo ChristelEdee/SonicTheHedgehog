@@ -11,8 +11,8 @@ import {
 	StateName,
 } from "@src/enums.js";
 import Tilemap from "@src/services/Map.js";
-import BossCelebration from "./boss/BossCelebration.js";
 import { resolveBossCollision } from "./boss/resolveBossCollision.js";
+import BossCelebration from "./player/BossCelebration.js";
 
 /**
  * Runs the boss arena in a fixed, canvas-sized view.
@@ -21,6 +21,8 @@ import { resolveBossCollision } from "./boss/resolveBossCollision.js";
 export default class BossPlayState extends State {
 	static TIME_LIMIT = 45;
 	timeRemaining = BossPlayState.TIME_LIMIT;
+	/** @type {number | null} */
+	deathDelay = null;
 
 	/** @type {Tilemap | undefined} */
 	tileMap;
@@ -38,6 +40,7 @@ export default class BossPlayState extends State {
 	 */
 	enter(props) {
 		super.enter(props);
+		this.deathDelay = null;
 		this.celebration = undefined;
 
 		this.game.sounds.play(MusicName.Robotnik);
@@ -119,7 +122,7 @@ export default class BossPlayState extends State {
 		}
 
 		if (player.isDead) {
-			this.updateDeath(player);
+			this.updateDeath(player, dt);
 			return;
 		}
 
@@ -149,8 +152,9 @@ export default class BossPlayState extends State {
 
 	/**
 	 * @param {Player} player Sonic during the death animation.
+	 * @param {number} dt Elapsed seconds.
 	 */
-	updateDeath(player) {
+	updateDeath(player, dt) {
 		// Wait until the entire death sprite is below the current view.
 		const frame = player.getAnimation("death").getCurrentFrame();
 		const spriteTop = player.position.y + player.dimensions.y - frame.height;
@@ -158,6 +162,12 @@ export default class BossPlayState extends State {
 		if (spriteTop < this.game.canvas.height) {
 			return;
 		}
+
+		this.deathDelay = this.deathDelay === null ? 1 : this.deathDelay - dt;
+		if (this.deathDelay > 1e-9) {
+			return;
+		}
+		this.deathDelay = null;
 
 		if (player.map.lifeCount === 0) {
 			this.game.stateMachine.change(StateName.GameOver);
@@ -215,7 +225,10 @@ export default class BossPlayState extends State {
 		//------ RINGS-------
 		context.textAlign = "left";
 		context.textBaseline = "top";
-		context.fillStyle = "#fff34c";
+
+		if (this.tileMap.ringCount === 0) context.fillStyle = "#cb0c0c";
+		else context.fillStyle = "#fff34c";
+
 		context.fillText("RINGS", 8, 38);
 		context.fillStyle = "#fff";
 		context.textAlign = "right";

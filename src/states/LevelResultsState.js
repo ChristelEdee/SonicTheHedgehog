@@ -16,7 +16,7 @@ const ranks = [
 	{ letter: "A", minimum: 10100, light: "#ffe88a", dark: "#d59624" },
 	{ letter: "B", minimum: 8000, light: "#b3f588", dark: "#479d46" },
 	{ letter: "C", minimum: 5000, light: "#dfd3b8", dark: "#b8a487" },
-	{ letter: "D", minimum: 2500, light: "#9b9da6", dark: "#4b4d57" },
+	{ letter: "D", minimum: 3500, light: "#9b9da6", dark: "#4b4d57" },
 	{ letter: "E", minimum: 0, light: "#bb865b", dark: "#784520" },
 ];
 
@@ -35,8 +35,8 @@ export default class LevelResultsState extends State {
 		this.isPromptVisible = true;
 		this.revealTime = 0;
 
-		//Makes the prompt blink every 0.8 seconds.
-		this.timer.every(0.8, () => {
+		//Makes the prompt blink every 0.9 seconds.
+		this.timer.every(0.9, () => {
 			this.isPromptVisible = !this.isPromptVisible;
 		});
 	}
@@ -81,7 +81,7 @@ export default class LevelResultsState extends State {
 		context.textAlign = "center";
 		context.fillStyle = "#fff34c";
 		context.font = "18px Joystix, monospace";
-		context.fillText("GREEN HILL CLEAR", centerX, panelTop + 34);
+		context.fillText("ZONE CLEARED", centerX, panelTop + 34);
 
 		const rows = [
 			["SCORE", score],

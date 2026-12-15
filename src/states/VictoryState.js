@@ -46,17 +46,14 @@ export default class VictoryState extends State {
 		this.game.images.render(ImageName.TitleScreenBackground, 0, 0);
 		context.save();
 		context.fillStyle = "rgba(5, 15, 47, 0.72)";
-		context.fillRect(0, CANVAS_HEIGHT / 2 - 42, CANVAS_WIDTH, 100);
+		context.fillRect(0, CANVAS_HEIGHT / 2 - 42, CANVAS_WIDTH, 87);
 		context.textAlign = "center";
 		context.fillStyle = "#fff34c";
 		context.font = "20px Joystix, monospace";
-		context.fillText("YOU WIN!", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
-
-		context.font = "14px Joystix, monospace";
 		context.fillText(
-			"GREEN HILLS COMPLETED!",
+			"GREEN HILLS COMPLETE!!",
 			CANVAS_WIDTH / 2,
-			CANVAS_HEIGHT / 2 + 27,
+			CANVAS_HEIGHT / 2,
 		);
 
 		context.fillStyle = "#fff";
@@ -66,7 +63,7 @@ export default class VictoryState extends State {
 			context.fillText(
 				"[ ENTER ]  RETURN TO TITLE",
 				CANVAS_WIDTH / 2,
-				CANVAS_HEIGHT / 2 + 54,
+				CANVAS_HEIGHT / 2 + 27,
 			);
 		}
 		context.restore();

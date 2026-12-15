@@ -152,6 +152,16 @@ export const objectSpriteConfig = {
 	lifeIcon: [{ x: 692, y: 492, width: 16, height: 16 }],
 };
 
+/** Ring pickup sparkles in the common objects sheet. @type {SpriteConfig} */
+export const ringSparkleSpriteConfig = {
+	sparkle: [
+		{ x: 112, y: 198, width: 16, height: 16 },
+		{ x: 136, y: 198, width: 16, height: 16 },
+		{ x: 160, y: 198, width: 16, height: 16 },
+		{ x: 184, y: 198, width: 16, height: 16 },
+	],
+};
+
 /** Game Over lettering in the common objects sheet. @type {SpriteConfig} */
 export const gameOverSpriteConfig = {
 	game: [{ x: 472, y: 407, width: 64, height: 16 }],

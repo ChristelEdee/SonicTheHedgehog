@@ -5,10 +5,11 @@ import { ImageName, MusicName, StateName } from "@src/enums.js";
 import Ring from "@src/objects/Ring.js";
 
 const controls = [
-	["A / D", "Move left / right"],
+	["A / D", "Run"],
 	["SPACE", "Jump"],
 	["W", "Look up"],
 	["S", "Duck"],
+	["P", "Pause"],
 ];
 
 /**
@@ -90,7 +91,6 @@ export default class InstructionsState extends State {
 
 		context.fillStyle = "#eaf3ff";
 		context.font = "8px sans-serif";
-		context.fillText("Hold A or D to build up to a run.", 24, 159);
 		context.fillText("Avoid spikes and fireballs. Jump onto Badniks", 164, 83);
 		context.fillText("to defeat them.", 164, 96);
 		context.fillText("Collect rings. A hit scatters them.", 164, 109);

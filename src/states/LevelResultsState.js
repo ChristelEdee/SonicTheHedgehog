@@ -5,12 +5,20 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config/config.js";
 import { ImageName, MusicName, StateName } from "@src/enums.js";
 
 const POINTS_PER_RING = 100;
-const POINTS_PER_SECOND = 50;
+// Sonic 1 clear-time cutoffs, with each award scaled to 10%.
+const TIME_BONUSES = [
+	{ before: 35, points: 5000 },
+	{ before: 50, points: 1000 },
+	{ before: 65, points: 500 },
+	{ before: 80, points: 400 },
+	{ before: 95, points: 200 },
+	{ before: 110, points: 50 },
+];
 const RANK_REVEAL_DELAY = 0.22;
 const RANK_REVEAL_DURATION = 0.55;
 
 // Green Hill offers 11,000 ring points and 4,900 gameplay points before time.
-// S rewards a strong collection and combat run with time left on the clock.
+// S rewards a strong collection and combat run with a fast clear.
 const ranks = [
 	{ letter: "S", minimum: 12500, light: "#f5fcff", dark: "#9ab7d4" },
 	{ letter: "A", minimum: 10100, light: "#ffe88a", dark: "#d59624" },
@@ -22,14 +30,14 @@ const ranks = [
 
 /**
  * Shows the score breakdown for the completed level.
- * @extends {State<BossEntryStats & { score: number, secondsLeft: number }>}
+ * @extends {State<BossEntryStats & { score: number, elapsedSeconds: number }>}
  */
 export default class LevelResultsState extends State {
 	timer = new Timer();
 	isPromptVisible = true;
 	revealTime = 0;
 
-	/** @param {BossEntryStats & { score: number, secondsLeft: number }} props Final level stats. */
+	/** @param {BossEntryStats & { score: number, elapsedSeconds: number }} props Final level stats. */
 	enter(props) {
 		super.enter(props);
 		this.isPromptVisible = true;
@@ -61,9 +69,12 @@ export default class LevelResultsState extends State {
 
 	/** @param {CanvasRenderingContext2D} context Rendering context. */
 	render(context) {
-		const { score, rings, secondsLeft } = this.activeProps;
+		const { score, rings, elapsedSeconds } = this.activeProps;
 		const ringBonus = rings * POINTS_PER_RING;
-		const timeBonus = secondsLeft * POINTS_PER_SECOND;
+		const timeBonus =
+			TIME_BONUSES.find(({ before }) => elapsedSeconds < before)?.points ?? 0;
+		const minutes = Math.floor(elapsedSeconds / 60);
+		const seconds = String(elapsedSeconds % 60).padStart(2, "0");
 		const finalScore = score + ringBonus + timeBonus;
 		const centerX = CANVAS_WIDTH / 2;
 		const panelWidth = 336;
@@ -86,7 +97,7 @@ export default class LevelResultsState extends State {
 		const rows = [
 			["SCORE", score],
 			[`RING BONUS (${rings})`, ringBonus],
-			[`TIME BONUS (${secondsLeft}s)`, timeBonus],
+			[`TIME BONUS (${minutes}:${seconds})`, timeBonus],
 			["FINAL SCORE", finalScore],
 		];
 		rows.forEach(([label, points], index) => {

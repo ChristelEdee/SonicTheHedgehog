@@ -4,7 +4,12 @@ import { bossArena } from "@src/config/bossArena.js";
 import { DEBUG_TOGGLE_KEY, objectSpriteConfig } from "@src/config/config.js";
 import Eggman from "@src/entities/enemies/Eggman.js";
 import Sonic from "@src/entities/Sonic.js";
-import { MusicName, SpriteSheetsName, StateName } from "@src/enums.js";
+import {
+	MusicName,
+	PlayerStateName,
+	SpriteSheetsName,
+	StateName,
+} from "@src/enums.js";
 import Tilemap from "@src/services/Map.js";
 import { resolveBossCollision } from "./boss/resolveBossCollision.js";
 
@@ -13,6 +18,9 @@ import { resolveBossCollision } from "./boss/resolveBossCollision.js";
  * @extends {State<Partial<BossEntryStats>>}
  */
 export default class BossPlayState extends State {
+	static TIME_LIMIT = 10;
+	timeRemaining = BossPlayState.TIME_LIMIT;
+
 	/** @type {Tilemap | undefined} */
 	tileMap;
 
@@ -28,6 +36,8 @@ export default class BossPlayState extends State {
 		super.enter(props);
 
 		this.game.sounds.play(MusicName.Robotnik);
+
+		this.timeRemaining = BossPlayState.TIME_LIMIT;
 
 		const { x, y, width, height } = objectSpriteConfig.lifeIcon[0];
 		this.lifeIcon = new Sprite(
@@ -84,6 +94,10 @@ export default class BossPlayState extends State {
 			return;
 		}
 
+		if (this.updateTimer(dt)) {
+			return;
+		}
+
 		if (!player.isDead && this.eggman) {
 			resolveBossCollision(player, this.eggman);
 		}
@@ -98,6 +112,23 @@ export default class BossPlayState extends State {
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);
 		}
+	}
+
+	/**
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {boolean} Whether time expired and triggered a death this frame.
+	 */
+	updateTimer(dt) {
+		this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+		const player = this.player;
+		if (this.timeRemaining > 1e-9 || !player || player.isDead) {
+			return false;
+		}
+
+		this.timeRemaining = 0;
+		player.invincibilityPowerupTime = 0;
+		player.stateMachine.change(PlayerStateName.Death);
+		return true;
 	}
 
 	/**
@@ -116,7 +147,13 @@ export default class BossPlayState extends State {
 			this.game.stateMachine.change(StateName.GameOver);
 			return;
 		}
+
+		if (this.timeRemaining <= 1e-9) {
+			this.timeRemaining = BossPlayState.TIME_LIMIT;
+		}
+
 		player.respawn(bossArena.spawn.x, bossArena.spawn.y);
+		this.game.sounds.play(MusicName.Robotnik);
 	}
 
 	/** @param {CanvasRenderingContext2D} context Rendering context. */
@@ -136,28 +173,31 @@ export default class BossPlayState extends State {
 
 		context.save();
 
-		//----- SCORE ------
 		context.font = "14px Joystix, monospace";
+
+		//------ TIMER -------
+
+		const secondsLeft = Math.ceil(this.timeRemaining);
+		const minutes = Math.floor(secondsLeft / 60);
+		const seconds = String(secondsLeft % 60).padStart(2, "0");
 		context.textAlign = "left";
-		context.textBaseline = "top";
 		context.shadowColor = "#161025";
 		context.shadowOffsetX = 1;
 		context.shadowOffsetY = 1;
 		context.fillStyle = "#fff34c";
-		context.fillText("SCORE", 8, 8);
+		context.fillText("TIME", 8, 28);
 		context.textAlign = "right";
 		context.fillStyle = "#fff";
-		context.fillText(String(this.tileMap.score), 130, 8);
+		context.fillText(`${minutes}:${seconds}`, 130, 28);
 
 		//------ RINGS-------
-		context.font = "14px Joystix, monospace";
 		context.textAlign = "left";
 		context.textBaseline = "top";
 		context.fillStyle = "#fff34c";
-		context.fillText("RINGS", 8, 48);
+		context.fillText("RINGS", 8, 38);
 		context.fillStyle = "#fff";
 		context.textAlign = "right";
-		context.fillText(String(this.tileMap.ringCount), 130, 48);
+		context.fillText(String(this.tileMap.ringCount), 130, 38);
 
 		//------ LIFE COUNT -------
 		const lifeY = height - 8 - this.lifeIcon.height;

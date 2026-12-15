@@ -8,6 +8,7 @@ export default class PlayerDeathState extends PlayerState {
 	enter() {
 		this.game.sounds.stop(MusicName.GreenHillZone);
 		this.game.sounds.stop(MusicName.Invincibile);
+		this.game.sounds.stop(MusicName.Robotnik);
 		this.game.sounds.play(SoundName.Death);
 
 		this.player.isOnGround = false;

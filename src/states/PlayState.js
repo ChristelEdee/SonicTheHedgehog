@@ -268,8 +268,9 @@ export default class PlayState extends State {
 
 		context.save();
 
-		//----- SCORE ------
 		context.font = "14px Joystix, monospace";
+
+		//----- SCORE ------
 		context.textAlign = "left";
 		context.textBaseline = "top";
 		context.shadowColor = "#161025";

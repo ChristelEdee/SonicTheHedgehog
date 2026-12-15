@@ -1,6 +1,7 @@
 import Input from "@lib/Input.js";
 import Sprite from "@lib/Sprite.js";
 import State from "@lib/State.js";
+import Timer from "@lib/Timer.js";
 import {
 	CANVAS_HEIGHT,
 	CANVAS_WIDTH,
@@ -8,7 +9,7 @@ import {
 } from "@src/config/config.js";
 import { MusicName, SpriteSheetsName, StateName } from "@src/enums.js";
 
-const SLIDE_DURATION = 2.8;
+const SLIDE_DURATION = 5;
 const WORD_SCALE = 2;
 const WORD_GAP = 16;
 
@@ -18,6 +19,8 @@ const WORD_GAP = 16;
  * @extends {State<unknown>}
  */
 export default class GameOverState extends State {
+	timer = new Timer();
+	isPromptVisible = true;
 	slideElapsed = 0;
 
 	/**
@@ -28,12 +31,19 @@ export default class GameOverState extends State {
 		const sheet = this.game.images.get(SpriteSheetsName.CommonObjects);
 		this.words = Sprite.loadByConfig(sheet, gameOverSpriteConfig);
 		this.game.sounds.play(MusicName.GameOver);
+
+		this.isPromptVisible = true;
+		//Makes the prompt blink every 0.9 seconds.
+		this.timer.every(0.9, () => {
+			this.isPromptVisible = !this.isPromptVisible;
+		});
 	}
 
 	/**
 	 * @returns {void}
 	 */
 	exit() {
+		this.timer.cancelAll();
 		this.game.sounds.stop(MusicName.GameOver);
 		super.exit();
 	}
@@ -43,6 +53,7 @@ export default class GameOverState extends State {
 	 * @returns {void}
 	 */
 	update(dt) {
+		this.timer.update(dt);
 		this.slideElapsed = Math.min(SLIDE_DURATION, this.slideElapsed + dt);
 		if (this.game.input.isKeyPressed(Input.KEYS.ENTER)) {
 			this.game.stateMachine.change(StateName.TitleScreen);
@@ -83,12 +94,15 @@ export default class GameOverState extends State {
 
 		context.fillStyle = "white";
 		context.textAlign = "center";
-		context.font = "16px sans-serif";
-		context.fillText(
-			"Press Enter to return to the title",
-			CANVAS_WIDTH / 2,
-			CANVAS_HEIGHT - 40,
-		);
+		context.font = "16px Joystix, monospace";
+
+		if (this.isPromptVisible)
+			context.fillText(
+				"[ ENTER ]  RETURN TO TITLE",
+				CANVAS_WIDTH / 2,
+				CANVAS_HEIGHT - 40,
+			);
+
 		context.restore();
 	}
 }

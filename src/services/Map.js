@@ -2,7 +2,11 @@ import Animation from "@lib/Animation.js";
 import { isAABBCollision } from "@lib/Collision.js";
 import Sprite from "@lib/Sprite.js";
 import { imageDefinitions } from "@src/assets.js";
-import { enemySpriteConfig, objectSpriteConfig } from "@src/config/config.js";
+import {
+	enemySpriteConfig,
+	objectSpriteConfig,
+	ringSparkleSpriteConfig,
+} from "@src/config/config.js";
 import { flatSurfaces, slopeProfiles } from "@src/config/slopeProfiles.js";
 import Crabmeat from "@src/entities/enemies/Crabmeat.js";
 import Fireball from "@src/entities/enemies/Fireball.js";
@@ -49,7 +53,10 @@ export default class Tilemap {
 	explosionFrames = [];
 
 	/** @type {{ animation: Animation<Sprite>, centerX: number, feetY: number }[]} */
-	explosions = [];
+	effects = [];
+
+	/** @type {readonly Sprite[] | undefined} */
+	ringSparkleFrames;
 
 	/** @type {Powerup[]} */
 	ringPowerups = [];
@@ -484,7 +491,7 @@ export default class Tilemap {
 			width: player.dimensions.x,
 			height: player.dimensions.y,
 		};
-		this.explosions = this.explosions.filter(({ animation }) => {
+		this.effects = this.effects.filter(({ animation }) => {
 			animation.update(dt);
 			return !animation.isDone();
 		});
@@ -493,7 +500,7 @@ export default class Tilemap {
 			const hitbox = enemy.getHitbox();
 			if (!enemy.isDefeated && isAABBCollision(playerBounds, hitbox)) {
 				if (enemy.onCollideWithPlayer(player)) {
-					this.explosions.push({
+					this.effects.push({
 						animation: new Animation(this.explosionFrames, 0.08, 1),
 						centerX: Math.round(hitbox.x + hitbox.width / 2),
 						feetY: Math.round(hitbox.y + hitbox.height),
@@ -528,6 +535,15 @@ export default class Tilemap {
 			if (ring.isCollected) {
 				this.ringCount++;
 				this.services.sounds.play(SoundName.Ring);
+				this.ringSparkleFrames ??= Sprite.loadByConfig(
+					this.services.images.get(SpriteSheetsName.CommonObjects),
+					ringSparkleSpriteConfig,
+				).sparkle;
+				this.effects.push({
+					animation: new Animation(this.ringSparkleFrames, 0.08, 1),
+					centerX: Math.round(ring.position.x + ring.dimensions.x / 2),
+					feetY: Math.round(ring.position.y + ring.dimensions.y),
+				});
 			}
 		}
 
@@ -563,7 +579,7 @@ export default class Tilemap {
 		for (const fireball of this.fireballs) {
 			fireball.render(context);
 		}
-		for (const { animation, centerX, feetY } of this.explosions) {
+		for (const { animation, centerX, feetY } of this.effects) {
 			const frame = animation.getCurrentFrame();
 			frame.render(context, centerX - frame.width / 2, feetY - frame.height);
 		}

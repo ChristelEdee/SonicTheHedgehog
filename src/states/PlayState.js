@@ -1,3 +1,4 @@
+import Input from "@lib/Input.js";
 import Sprite from "@lib/Sprite.js";
 import State from "@lib/State.js";
 import { DEBUG_TOGGLE_KEY, objectSpriteConfig } from "@src/config/config.js";
@@ -74,11 +75,24 @@ export default class PlayState extends State {
 		);
 	}
 
+	/** Stops the level theme when leaving or restarting Green Hill. */
+	exit() {
+		this.game.sounds.stop(MusicName.GreenHillZone);
+		super.exit();
+	}
+
 	/**
 	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
 	 */
 	update(dt) {
+		if (this.game.input.isKeyPressed(Input.KEYS.P, false)) {
+			this.game.stateMachine.pause(StateName.Pause, {
+				restartState: StateName.Play,
+			});
+			return;
+		}
+
 		const sign = this.tileMap?.goalSign;
 		if (sign?.isSpinning) {
 			this.updateGoalSequence(dt, sign);

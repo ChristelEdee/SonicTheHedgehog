@@ -4,6 +4,7 @@ export const StateName = {
 	TitleScreen: "title-screen",
 	Instructions: "instructions",
 	Play: "play",
+	Pause: "pause",
 	GameOver: "game-over",
 	LevelResults: "level-results",
 	Boss: "boss",

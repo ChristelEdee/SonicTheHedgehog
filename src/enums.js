@@ -6,6 +6,7 @@ export const StateName = {
 	Play: "play",
 	GameOver: "game-over",
 	LevelResults: "level-results",
+	Boss: "boss",
 	Victory: "victory",
 };
 
@@ -81,4 +82,12 @@ export const PlayerStateName = {
 	Death: "death",
 	LookingUp: "looking-up",
 	Ducking: "ducking",
+};
+
+export const EggmanStateName = {
+	Entering: "entering",
+	Deploying: "deploying",
+	Battling: "battling",
+	Defeated: "defeated",
+	Leaving: "leaving",
 };

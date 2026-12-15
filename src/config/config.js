@@ -45,6 +45,23 @@ export const sonicSpriteConfig = {
 	duck: [{ x: 184, y: 280, width: 32, height: 32 }],
 };
 
+/** @type {SpriteConfig} */
+export const sonicCelebrationSpriteConfig = {
+	breakdance: [
+		{ x: 410, y: 904, width: 64, height: 64 },
+		{ x: 476, y: 904, width: 64, height: 64 },
+		{ x: 542, y: 904, width: 64, height: 64 },
+		{ x: 608, y: 904, width: 64, height: 64 },
+		{ x: 674, y: 904, width: 64, height: 64 },
+		{ x: 740, y: 904, width: 64, height: 64 },
+		{ x: 806, y: 904, width: 64, height: 64 },
+	],
+	celebration: [
+		{ x: 488, y: 420, width: 32, height: 64 },
+		{ x: 522, y: 420, width: 32, height: 64 },
+	],
+};
+
 // The last break frame keeps only the casing, after the reward icon clears.
 const brokenMonitorFrame = { x: 212, y: 210, width: 32, height: 16 };
 
@@ -177,6 +194,12 @@ export const eggmanSpriteConfig = {
 	// Repeat this link between the Eggmobile and the ball.
 	chainPiece: [{ x: 32, y: 707, width: 16, height: 16 }],
 	hugeBall: [{ x: 24, y: 651, width: 48, height: 48 }],
+	explosion: [
+		{ x: 464, y: 459, width: 16, height: 16 },
+		{ x: 488, y: 459, width: 16, height: 16 },
+		{ x: 512, y: 455, width: 24, height: 24 },
+		{ x: 544, y: 455, width: 24, height: 24 },
+	],
 };
 
 /** Frame rectangles for SpriteSheetsName.TitleScreen. @type {SpriteConfig} */

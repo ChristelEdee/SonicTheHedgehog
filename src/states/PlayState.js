@@ -24,6 +24,8 @@ import Tilemap from "@src/services/Map.js";
 export default class PlayState extends State {
 	static TIME_LIMIT = 90;
 	timeRemaining = PlayState.TIME_LIMIT;
+	/** @type {number | null} */
+	deathDelay = null;
 
 	/** @type {Tilemap | undefined} */
 	tileMap;
@@ -41,6 +43,7 @@ export default class PlayState extends State {
 	 */
 	enter(props) {
 		super.enter(props);
+		this.deathDelay = null;
 		this.timeRemaining = PlayState.TIME_LIMIT;
 
 		this.game.sounds.play(MusicName.GreenHillZone);
@@ -126,7 +129,7 @@ export default class PlayState extends State {
 		}
 
 		if (player.isDead && this.camera) {
-			return this.updateDeath(player, this.camera);
+			return this.updateDeath(player, this.camera, dt);
 		}
 
 		this.tileMap?.update(dt, player);
@@ -139,15 +142,22 @@ export default class PlayState extends State {
 	/**
 	 * @param {Player} player Sonic during the death animation.
 	 * @param {Camera} camera Current camera.
+	 * @param {number} dt Elapsed seconds.
 	 * @returns {boolean} Whether the game changed to Game Over.
 	 */
-	updateDeath(player, camera) {
+	updateDeath(player, camera, dt) {
 		// Wait until the entire death sprite is below the current view.
 		const frame = player.getAnimation("death").getCurrentFrame();
 		const spriteTop = player.position.y + player.dimensions.y - frame.height;
 		if (spriteTop < camera.y + camera.viewportHeight + 1) {
 			return false;
 		}
+
+		this.deathDelay = this.deathDelay === null ? 1 : this.deathDelay - dt;
+		if (this.deathDelay > 1e-9) {
+			return false;
+		}
+		this.deathDelay = null;
 
 		if (player.map.lifeCount === 0) {
 			this.game.stateMachine.change(StateName.GameOver);
@@ -209,6 +219,7 @@ export default class PlayState extends State {
 			this.game.stateMachine.change(StateName.LevelResults, {
 				score: this.tileMap.score,
 				rings: this.tileMap.ringCount,
+				lives: this.tileMap.lifeCount,
 				secondsLeft: Math.ceil(this.timeRemaining),
 			});
 		}
@@ -267,8 +278,9 @@ export default class PlayState extends State {
 
 		context.save();
 
-		//----- SCORE ------
 		context.font = "14px Joystix, monospace";
+
+		//----- SCORE ------
 		context.textAlign = "left";
 		context.textBaseline = "top";
 		context.shadowColor = "#161025";
@@ -279,6 +291,8 @@ export default class PlayState extends State {
 		context.textAlign = "right";
 		context.fillStyle = "#fff";
 		context.fillText(String(this.tileMap.score), 130, 8);
+
+		//------ TIMER -------
 
 		const secondsLeft = Math.ceil(this.timeRemaining);
 		const minutes = Math.floor(secondsLeft / 60);
@@ -300,7 +314,10 @@ export default class PlayState extends State {
 		context.shadowColor = "#161025";
 		context.shadowOffsetX = 1;
 		context.shadowOffsetY = 1;
-		context.fillStyle = "#ca0606";
+
+		if (this.tileMap.ringCount === 0) context.fillStyle = "#cb0c0c";
+		else context.fillStyle = "#fff34c";
+
 		context.fillText("RINGS", 8, 48);
 		context.fillStyle = "#fff";
 		context.textAlign = "right";
@@ -316,6 +333,7 @@ export default class PlayState extends State {
 		context.fillText("SONIC", 26, lifeY);
 		context.fillStyle = "#fff";
 		context.fillText(`x ${this.tileMap.lifeCount}`, 26, lifeY + 8);
+
 		context.restore();
 	}
 }

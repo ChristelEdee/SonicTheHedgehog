@@ -83,7 +83,7 @@ stateDiagram-v2
 | Terrain | — | — | Solid blocks, platforms, and spikes are distinguished by tile data |
 | Eggman | — | — | Aseparate boss class handles movement, health, the wrecking ball, and temporary invulnerability | 
 
-`Motobug` patrols a section of ground. `Crabmeat` stays in place and periodically fires projectiles.
+`Motobug` patrols a section of ground, `Crabmeat` does the same + periodically fires projectiles.
 
 ## 🧵 Wireframes
 

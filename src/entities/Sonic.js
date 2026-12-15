@@ -148,12 +148,11 @@ export default class Sonic extends GameObject {
 				this.invincibilityPowerupTime - dt,
 			);
 			this.sparkles.update(dt);
-		}
 
-		//Handling the end of invincibility
-		if (!this.isInvincible || this.invincibilityPowerupTime <= 0) {
-			this.services.sounds.stop(MusicName.Invincibile);
-			this.services.sounds.play(MusicName.GreenHillZone);
+			if (!this.isInvincible) {
+				this.services.sounds.stop(MusicName.Invincibile);
+				this.services.sounds.play(MusicName.GreenHillZone);
+			}
 		}
 	}
 
@@ -205,9 +204,6 @@ export default class Sonic extends GameObject {
 	 * @param {number} y Spawn Y.
 	 */
 	respawn(x, y) {
-		//Music comes back
-		this.map.services.sounds.play(MusicName.GreenHillZone);
-
 		//Reset ring count
 		this.map.ringCount = 0;
 

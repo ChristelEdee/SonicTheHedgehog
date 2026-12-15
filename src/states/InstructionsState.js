@@ -3,7 +3,6 @@ import State from "@lib/State.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config/config.js";
 import { ImageName, MusicName, StateName } from "@src/enums.js";
 import Ring from "@src/objects/Ring.js";
-import PlayState from "./PlayState.js";
 
 const controls = [
 	["A / D", "Move left / right"],
@@ -74,7 +73,7 @@ export default class InstructionsState extends State {
 		context.font = "10px Joystix, monospace";
 		context.fillText("CONTROLS", 24, 66);
 		context.fillText("RINGS & SURVIVAL", 164, 66);
-		context.fillText("MONITORS & BOSS", 24, 194);
+		context.fillText("POWER-UPS & BOSS", 24, 194);
 
 		controls.forEach(([key, action], index) => {
 			const y = 83 + index * 18;
@@ -101,11 +100,6 @@ export default class InstructionsState extends State {
 			122,
 		);
 		context.fillText("A hit with zero rings costs a life.", 164, 135);
-		context.fillText(
-			`${PlayState.TIME_LIMIT} seconds. Time out costs a life.`,
-			164,
-			148,
-		);
 		context.fillText("Lose your last life and it's Game Over.", 164, 161);
 
 		context.fillText(
@@ -114,7 +108,7 @@ export default class InstructionsState extends State {
 			209,
 		);
 		context.fillText(
-			"To beat Eggman, land six jumps on his flying machine.",
+			"To beat Eggman, land 10 jumps on him. You have 45 seconds!",
 			24,
 			222,
 		);

@@ -437,6 +437,17 @@ export default class Tilemap {
 	 */
 	scatterRings(x, y) {
 		const count = this.ringCount;
+		if (count === 0) {
+			return;
+		}
+
+		// The boss arena can inherit rings without a Tiled objects layer.
+		if (this.ringFrames.length === 0) {
+			this.ringFrames = Sprite.loadByConfig(
+				this.services.images.get(SpriteSheetsName.Objects2),
+				{ ring: objectSpriteConfig.ring },
+			).ring;
+		}
 		this.ringCount = 0;
 		for (let i = 0; i < count; i++) {
 			const ring = new Ring(x, y, this.ringFrames);

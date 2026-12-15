@@ -1,3 +1,4 @@
+import Input from "@lib/Input.js";
 import Sprite from "@lib/Sprite.js";
 import State from "@lib/State.js";
 import { bossArena } from "@src/config/bossArena.js";
@@ -90,6 +91,14 @@ export default class BossPlayState extends State {
 	 * @returns {void}
 	 */
 	update(dt) {
+		if (this.game.input.isKeyPressed(Input.KEYS.P, false)) {
+			this.game.stateMachine.pause(StateName.Pause, {
+				restartState: StateName.Boss,
+				restartProps: this.activeProps,
+			});
+			return;
+		}
+
 		if (this.celebration) {
 			if (this.celebration.update(dt)) {
 				this.game.stateMachine.change(StateName.Victory);

@@ -11,6 +11,13 @@ const menuOptions = ["RESUME", "RESTART", "QUIT"];
 export default class PauseState extends State {
 	selectedOption = 0;
 
+	/**Verifies if the player is allowed to restart the level or not.
+	 * Should not be able to restart when in the Boss state.
+	 **/
+	get canRestart() {
+		return this.activeProps.restartState !== StateName.Boss;
+	}
+
 	/** @param {{ restartState: string, restartProps?: unknown }} props Level to restart. */
 	enter(props) {
 		super.enter(props);
@@ -33,13 +40,15 @@ export default class PauseState extends State {
 		}
 
 		if (input.isKeyPressed(Input.KEYS.W)) {
-			this.selectedOption =
-				(this.selectedOption + menuOptions.length - 1) % menuOptions.length;
+			this.moveSelection(-1);
 		} else if (input.isKeyPressed(Input.KEYS.S)) {
-			this.selectedOption = (this.selectedOption + 1) % menuOptions.length;
+			this.moveSelection(1);
 		}
 
-		if (!input.isKeyPressed(Input.KEYS.ENTER)) {
+		if (
+			!input.isKeyPressed(Input.KEYS.ENTER) ||
+			(this.selectedOption === 1 && !this.canRestart)
+		) {
 			return;
 		}
 		if (this.selectedOption === 0) {
@@ -48,6 +57,7 @@ export default class PauseState extends State {
 		}
 
 		const { restartState, restartProps } = this.activeProps;
+
 		// A restart or quit abandons any gameplay jingle or power-up music.
 		this.game.sounds.stop(MusicName.ZoneClear);
 		this.game.sounds.stop(MusicName.Invincibile);
@@ -56,6 +66,14 @@ export default class PauseState extends State {
 		} else {
 			stateMachine.change(StateName.TitleScreen);
 		}
+	}
+
+	/** @param {number} direction One step up (-1) or down (1). */
+	moveSelection(direction) {
+		const count = menuOptions.length;
+		do {
+			this.selectedOption = (this.selectedOption + count + direction) % count;
+		} while (this.selectedOption === 1 && !this.canRestart);
 	}
 
 	/** @param {CanvasRenderingContext2D} context Rendering context. */
@@ -77,7 +95,8 @@ export default class PauseState extends State {
 		context.font = "13px Joystix, monospace";
 		menuOptions.forEach((label, index) => {
 			const selected = index === this.selectedOption;
-			context.fillStyle = selected ? "#fff34c" : "#fff";
+			const disabled = index === 1 && !this.canRestart;
+			context.fillStyle = disabled ? "#888" : selected ? "#fff34c" : "#fff";
 			context.fillText(
 				selected ? `> ${label} <` : label,
 				centerX,

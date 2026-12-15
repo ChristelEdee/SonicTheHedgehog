@@ -17,6 +17,8 @@ import Powerup from "@src/objects/Powerup.js";
 import Ring from "@src/objects/Ring.js";
 import Tile from "./Tile.js";
 
+/** @typedef {{ firstGid: number, sprites: Sprite[], name: string, columns: number }} TileSheet */
+
 /**
  * Drawable tile layers, with each layer stored in a flat array.
  */
@@ -84,14 +86,22 @@ export default class Tilemap {
 		// Player collision currently uses square tiles.
 		this.tileSize = this.tileWidth;
 
-		// Gameplay objects use this layer as placement data for their own sprites.
-		const tileLayers = mapDefinition.layers.filter(
-			(layer) => layer.name !== "objects" && layer.name !== "enemies",
-		);
-		/** @type {Map<number, { firstGid: number, sprites: Sprite[], name: string, columns: number }>} */
+		const sheetsByGid = this.loadTileSheets(mapDefinition.tilesets);
+		this.layers = this.buildTileLayers(mapDefinition.layers, sheetsByGid);
+		this.initializeObjectTiles(mapDefinition);
+		this.initializeEnemyTiles(mapDefinition);
+	}
+
+	/**
+	 * Loads sprite sheets and indexes them by Tiled's global tile IDs.
+	 * @param {readonly MapTilesetDefinition[]} tilesets Tiled tilesets.
+	 * @private
+	 */
+	loadTileSheets(tilesets) {
+		/** @type {Map<number, TileSheet>} */
 		const sheetsByGid = new Map();
 
-		for (const tileset of mapDefinition.tilesets) {
+		for (const tileset of tilesets) {
 			// Tiled paths start in assets/maps; manifest paths start at the game root.
 			const path = tileset.imageSource.replace(/^\.\.\//, "./assets/");
 			const definition = imageDefinitions.find((image) => image.path === path);
@@ -100,7 +110,7 @@ export default class Tilemap {
 			}
 
 			const sprites = Sprite.loadByGrid(
-				services.images.get(definition.name),
+				this.services.images.get(definition.name),
 				this.tileWidth,
 				this.tileHeight,
 			);
@@ -114,91 +124,119 @@ export default class Tilemap {
 				sheetsByGid.set(sheet.firstGid + id, sheet);
 			}
 		}
+		return sheetsByGid;
+	}
 
-		this.layers = tileLayers.map(({ name, tiles }) => ({
+	/**
+	 * @param {readonly MapLayerDefinition[]} layers Tiled map layers.
+	 * @param {Map<number, TileSheet>} sheetsByGid Loaded tileset lookup.
+	 * @private
+	 */
+	buildTileLayers(layers, sheetsByGid) {
+		// Gameplay objects use this layer as placement data for their own sprites.
+		const tileLayers = layers.filter(
+			(layer) => layer.name !== "objects" && layer.name !== "enemies",
+		);
+		return tileLayers.map(({ name, tiles }) => ({
 			name,
 			tiles: tiles.map((gid, index) => {
 				if (gid === 0) {
 					return null;
 				}
-
 				const sheet = sheetsByGid.get(gid);
 				if (!sheet) {
 					throw new Error(`No loaded tileset for GID ${gid} in "${name}".`);
 				}
-
 				const id = gid - sheet.firstGid;
-				const { x, y } = sheet.sprites[id];
 				const profile = slopeProfiles[sheet.name];
-				if (!profile) {
-					const band = flatSurfaces[sheet.name]?.find(
-						([left, right]) => x >= left && x < right,
-					);
-					const hasSurface = flatSurfaces[sheet.name]?.some(
-						([left, right, top]) => x >= left && x < right && y === top,
-					);
-					const isStep =
-						sheet.name === TileName.Hop ||
-						sheet.name === TileName.HopWithBackground ||
-						sheet.name === TileName.TwoHops;
-					const depth = band ? band[2] - y : this.tileHeight;
-					// A step wall needs its grass cap directly above it in this placement.
-					// Reused dirt tiles behind the lower path are scenery.
-					const heightInRows = -depth / this.tileHeight;
-					const capIndex = index - heightInRows * this.width;
-					const hasStepWall =
-						isStep &&
-						band !== undefined &&
-						band[0] > 0 &&
-						depth <= 0 &&
-						tiles[capIndex] === gid - heightInRows * sheet.columns;
-					return new Tile(
-						id,
-						sheet.sprites,
-						hasSurface ? { left: 0, right: 0 } : undefined,
-						hasStepWall ? { left: depth, right: depth } : undefined,
-					);
-				}
-
-				const column = x / this.tileWidth;
-				// The upper ledge ends at x = 128 in slope-down.png.
-				const rightY =
-					sheet.name === TileName.SlopeDown && column === 7
-						? profile[column]
-						: profile[column + 1];
-				const surface = {
-					left: profile[column] - y,
-					right: rightY - y,
-					downhillLip: sheet.name === TileName.SlopeDown && column === 7,
-					downhillEntry: sheet.name === TileName.SlopeDown && column === 8,
-				};
-				// The repeated dirt below the upper hill is a backdrop for the lower route.
-				const isLowerRouteBackdrop =
-					sheet.name === TileName.UpHill && index >= 29 * this.width;
-				if (
-					Math.max(surface.left, surface.right) < 0 ||
-					Math.min(surface.left, surface.right) >= this.tileHeight
-				) {
-					return new Tile(
-						id,
-						sheet.sprites,
-						undefined,
-						!isLowerRouteBackdrop && Math.max(surface.left, surface.right) < 0
-							? surface
-							: undefined,
-					);
-				}
-				return new Tile(
-					id,
-					sheet.sprites,
-					surface,
-					isLowerRouteBackdrop ? undefined : surface,
-				);
+				return profile
+					? this.createSlopeTile(sheet, id, index, profile)
+					: this.createFlatTile(sheet, id, index, tiles);
 			}),
 		}));
+	}
 
-		this.initializeObjectTiles(mapDefinition);
-		this.initializeEnemyTiles(mapDefinition);
+	/**
+	 * @param {TileSheet} sheet Tile's source sheet.
+	 * @param {number} id Local tile ID.
+	 * @param {number} index Cell index in the layer.
+	 * @param {readonly number[]} tiles Layer's raw Tiled IDs.
+	 * @private
+	 */
+	createFlatTile(sheet, id, index, tiles) {
+		const { x, y } = sheet.sprites[id];
+		const band = flatSurfaces[sheet.name]?.find(
+			([left, right]) => x >= left && x < right,
+		);
+		const hasSurface = flatSurfaces[sheet.name]?.some(
+			([left, right, top]) => x >= left && x < right && y === top,
+		);
+		const isStep =
+			sheet.name === TileName.Hop ||
+			sheet.name === TileName.HopWithBackground ||
+			sheet.name === TileName.TwoHops;
+		const depth = band ? band[2] - y : this.tileHeight;
+		// A step wall needs its grass cap directly above it in this placement.
+		// Reused dirt tiles behind the lower path are scenery.
+		const heightInRows = -depth / this.tileHeight;
+		const capIndex = index - heightInRows * this.width;
+		const hasStepWall =
+			isStep &&
+			band !== undefined &&
+			band[0] > 0 &&
+			depth <= 0 &&
+			tiles[capIndex] === tiles[index] - heightInRows * sheet.columns;
+		return new Tile(
+			id,
+			sheet.sprites,
+			hasSurface ? { left: 0, right: 0 } : undefined,
+			hasStepWall ? { left: depth, right: depth } : undefined,
+		);
+	}
+
+	/**
+	 * @param {TileSheet} sheet Tile's source sheet.
+	 * @param {number} id Local tile ID.
+	 * @param {number} index Cell index in the layer.
+	 * @param {readonly number[]} profile Ground heights for this slope sheet.
+	 * @private
+	 */
+	createSlopeTile(sheet, id, index, profile) {
+		const { x, y } = sheet.sprites[id];
+		const column = x / this.tileWidth;
+		// The upper ledge ends at x = 128 in slope-down.png.
+		const rightY =
+			sheet.name === TileName.SlopeDown && column === 7
+				? profile[column]
+				: profile[column + 1];
+		const surface = {
+			left: profile[column] - y,
+			right: rightY - y,
+			downhillLip: sheet.name === TileName.SlopeDown && column === 7,
+			downhillEntry: sheet.name === TileName.SlopeDown && column === 8,
+		};
+		// The repeated dirt below the upper hill is a backdrop for the lower route.
+		const isLowerRouteBackdrop =
+			sheet.name === TileName.UpHill && index >= 29 * this.width;
+		if (
+			Math.max(surface.left, surface.right) < 0 ||
+			Math.min(surface.left, surface.right) >= this.tileHeight
+		) {
+			return new Tile(
+				id,
+				sheet.sprites,
+				undefined,
+				!isLowerRouteBackdrop && Math.max(surface.left, surface.right) < 0
+					? surface
+					: undefined,
+			);
+		}
+		return new Tile(
+			id,
+			sheet.sprites,
+			surface,
+			isLowerRouteBackdrop ? undefined : surface,
+		);
 	}
 
 	/**

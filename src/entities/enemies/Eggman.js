@@ -1,7 +1,7 @@
 import Sprite from "@lib/Sprite.js";
 import StateMachine from "@lib/StateMachine.js";
 import { eggmanSpriteConfig } from "@src/config/config.js";
-import { CharacterName, EggmanStateName } from "@src/enums.js";
+import { CharacterName, EggmanStateName, SoundName } from "@src/enums.js";
 import GameObject from "@src/GameObject.js";
 import BossBattlingState from "@src/states/boss/BossBattlingState.js";
 import BossDeployingState from "@src/states/boss/BossDeployingState.js";
@@ -15,8 +15,9 @@ export default class Eggman extends GameObject {
 	facingRight = false;
 	ballExtension = 0;
 	ballAngle = 0;
+	lives = 6;
 
-	//Used when boss gets hurt by player
+	/** Seconds before Eggman can take another hit. */
 	invincibleTime = 0;
 
 	/**
@@ -70,7 +71,19 @@ export default class Eggman extends GameObject {
 
 	/** @param {number} dt Elapsed seconds. */
 	update(dt) {
+		this.invincibleTime = Math.max(0, this.invincibleTime - dt);
 		this.stateMachine.update(dt);
+	}
+
+	/** Takes one hit when the damage cooldown has expired. */
+	hurt() {
+		if (this.invincibleTime > 0 || this.lives === 0) {
+			return;
+		}
+
+		this.lives--;
+		this.invincibleTime = 1;
+		this.services.sounds.play(SoundName.EggmanHit);
 	}
 
 	get ballMount() {
@@ -87,6 +100,10 @@ export default class Eggman extends GameObject {
 	/** @param {CanvasRenderingContext2D} context Rendering context. */
 	render(context) {
 		this.renderWreckingBall(context);
+		if (Math.ceil(this.invincibleTime * 12) % 2 === 1) {
+			return;
+		}
+
 		const x = Math.round(this.position.x);
 		const y = Math.round(this.position.y);
 		if (!this.facingRight) {

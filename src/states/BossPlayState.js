@@ -77,14 +77,15 @@ export default class BossPlayState extends State {
 		player.update(dt);
 		this.eggman?.update(dt);
 
+		if (!player.isDead && this.eggman) {
+			resolveBossCollision(player, this.eggman);
+		}
+
 		if (player.isDead) {
 			this.updateDeath(player);
 			return;
 		}
 
-		if (this.eggman) {
-			resolveBossCollision(player, this.eggman);
-		}
 		this.tileMap?.update(dt, player);
 		const { debug, input } = this.game;
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {

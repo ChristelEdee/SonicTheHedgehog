@@ -1,7 +1,7 @@
 import { isAABBCollision, isCircleTouchingRectangle } from "@lib/Collision.js";
 
 /**
- * Separates Sonic from the moving Eggmobile and the visible part of its ball.
+ * Resolves contact with the Eggmobile and the visible part of its ball.
  * @param {Player} player Sonic in the arena.
  * @param {import("@src/entities/enemies/Eggman.js").default} eggman Moving boss.
  */
@@ -15,11 +15,14 @@ export function resolveBossCollision(player, eggman) {
 	};
 	const body = getBodyBounds(eggman);
 	const ball = getBallGeometry(eggman);
+	const hitsBody = isAABBCollision(box, body);
+	const hitsBall = touchesBall(box, ball);
 	const placements = [];
-	if (isAABBCollision(box, body)) {
+
+	if (hitsBody) {
 		placements.push(...placementsAroundBody(box, body));
 	}
-	if (touchesBall(box, ball)) {
+	if (hitsBall) {
 		placements.push(...placementsAroundBall(box, ball));
 	}
 
@@ -42,7 +45,15 @@ export function resolveBossCollision(player, eggman) {
 		}
 
 		applyPlacement(player, rect);
-		return;
+		break;
+	}
+
+	//Handling the damages
+	if (hitsBody) {
+		eggman.hurt();
+	}
+	if (hitsBall) {
+		player.hurt(box.x + box.width / 2 < ball.center.x ? -1 : 1);
 	}
 }
 

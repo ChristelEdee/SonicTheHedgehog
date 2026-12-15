@@ -11,6 +11,7 @@ import {
 	StateName,
 } from "@src/enums.js";
 import Tilemap from "@src/services/Map.js";
+import BossCelebration from "./boss/BossCelebration.js";
 import { resolveBossCollision } from "./boss/resolveBossCollision.js";
 
 /**
@@ -18,7 +19,7 @@ import { resolveBossCollision } from "./boss/resolveBossCollision.js";
  * @extends {State<Partial<BossEntryStats>>}
  */
 export default class BossPlayState extends State {
-	static TIME_LIMIT = 10;
+	static TIME_LIMIT = 45;
 	timeRemaining = BossPlayState.TIME_LIMIT;
 
 	/** @type {Tilemap | undefined} */
@@ -27,6 +28,9 @@ export default class BossPlayState extends State {
 	/** @type {Player | undefined} */
 	player;
 
+	/** @type {BossCelebration | undefined} */
+	celebration;
+
 	/**
 	 * Builds the map when entering the boss arena.
 	 * @param {Partial<BossEntryStats>} props Inventory from Green Hill, if supplied.
@@ -34,6 +38,7 @@ export default class BossPlayState extends State {
 	 */
 	enter(props) {
 		super.enter(props);
+		this.celebration = undefined;
 
 		this.game.sounds.play(MusicName.Robotnik);
 
@@ -71,6 +76,9 @@ export default class BossPlayState extends State {
 	/** Stops the arena music when leaving. */
 	exit() {
 		this.game.sounds.stop(MusicName.Robotnik);
+		if (this.celebration) {
+			this.game.sounds.stop(MusicName.ZoneClear);
+		}
 		super.exit();
 	}
 
@@ -79,6 +87,13 @@ export default class BossPlayState extends State {
 	 * @returns {void}
 	 */
 	update(dt) {
+		if (this.celebration) {
+			if (this.celebration.update(dt)) {
+				this.game.stateMachine.change(StateName.Victory);
+			}
+			return;
+		}
+
 		const player = this.player;
 		if (!player) {
 			return;
@@ -90,11 +105,12 @@ export default class BossPlayState extends State {
 			this.eggman?.lives === 0 &&
 			this.eggman.position.x >= this.game.canvas.width
 		) {
-			this.game.stateMachine.change(StateName.Victory);
+			this.game.sounds.stop(MusicName.Robotnik);
+			this.celebration = new BossCelebration(this.game, player);
 			return;
 		}
 
-		if (this.updateTimer(dt)) {
+		if (this.eggman?.lives !== 0 && this.updateTimer(dt)) {
 			return;
 		}
 
@@ -168,7 +184,13 @@ export default class BossPlayState extends State {
 		context.fillRect(0, 0, width, height);
 		context.restore();
 		this.tileMap?.render(context);
-		this.player?.render(context);
+
+		if (this.celebration) {
+			this.celebration.render(context);
+		} else {
+			this.player?.render(context);
+		}
+
 		this.eggman?.render(context);
 
 		context.save();

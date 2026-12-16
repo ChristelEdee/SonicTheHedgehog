@@ -7,8 +7,8 @@
 - [x] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
 - [ ] Build one feature per branch, constantly referring to your contract to keep yourself on track.
 - [ ] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
-- [x] Push the `slice` tag before class on December 8.
-- [x] Amend your contract and add the Playtest section by December 11.
+- [ ] Push the `slice` tag before class on December 8.
+- [ ] Amend your contract and add the Playtest section by December 11.
 - [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
 - [ ] Good luck, you got this!
 
@@ -56,31 +56,22 @@ Since this is a _simplified_ version, there will no implementation of loops and 
 
 ## 🤖 State Diagram
 
-Use **W/S** to select an option and **Enter** to confirm on the title and pause menus. Press **P** during gameplay to pause or resume. Restart is disabled in the boss arena.
+This contract doesn't include **Entity state machine**, so only the game states need a diagram.
 
 ```mermaid
 stateDiagram-v2
-    state "Game Over" as GameOver
-    state "Level Results" as LevelResults
-    state "Boss Arena" as Boss
-
     [*] --> Title
     Title --> Instructions: Select Instructions
+    Instructions --> Title: Escape
     Title --> Play: Select Start
-    Instructions --> Title: Esc
+    Play --> Pause: P
+    Pause --> Play: P
+    Pause --> Title: Select Quit
     Play --> Play: Lose a life, lives remain
     Play --> GameOver: Lose final life
-    Play --> Pause: P
-    Boss --> Pause: P
-    Pause --> Play: Resume Green Hill or Restart
-    Pause --> Boss: Resume boss arena
-    Pause --> Title: Quit
-    GameOver --> Title: Enter
-    Play --> LevelResults: Sign settles and Sonic exits the screen
-    LevelResults --> Boss: Enter
-    Boss --> Boss: Lose a life, lives remain
-    Boss --> GameOver: Lose final life
-    Boss --> Victory: Defeat Eggman and finish celebrating
+    Play --> Victory: Defeat Eggman
+    GameOver --> Play: Select Retry
+    GameOver --> Title: Select Title
     Victory --> Title: Enter
 ```
 
@@ -92,7 +83,7 @@ stateDiagram-v2
 | Terrain | — | — | Solid blocks, platforms, and spikes are distinguished by tile data |
 | Eggman | — | — | Aseparate boss class handles movement, health, the wrecking ball, and temporary invulnerability | 
 
-`Motobug` patrols a section of ground, `Crabmeat` does the same + periodically fires projectiles.
+`Motobug` patrols a section of ground. `Crabmeat` stays in place and periodically fires projectiles.
 
 ## 🧵 Wireframes
 
@@ -134,8 +125,6 @@ The appropriate free sprite sheets provided by this EXTREMELY convenient site: h
   
   *Green Hill Zone Theme*: https://youtu.be/G-i8HYi1QH0?si=fgvRnuNHGy32qyrN
 
-  *Invincibility Music*: https://youtu.be/u_qL-bOh4oM?si=c6syhXsFGhYDIjsu
-
   *Eggman Theme*: https://youtu.be/AMlM0-E5CjA?si=3fcrdBeyayLV578Z
 
   *Zone Cleared Jingle*: https://youtu.be/EzZuBbpzwoc?si=mtIl8uo6FdGsJg7v
@@ -164,10 +153,8 @@ Video shared with Vik in Teams on _date_. Our itch.io page is _link_.
 
 What our playtesters told us:
 
-- That the game is well advanced and easily understandable!
-
-- Sonic's acceleration/deceleration feels too slow, which makes him hard to control when platforming or after getting hurt.
+-
 
 What we're changing because of it:
 
-- Sonic's acceleration/deceleration values, which I already changed once my sister playtested when I got home. It feels way better now!
+-

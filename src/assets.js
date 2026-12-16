@@ -1,11 +1,9 @@
 // Central manifest passed to Game while it constructs image, font, and sound services.
 // Add an entry here for every asset in assets/, using a name from enums.js.
 
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from "./config/config.js";
 import {
 	CharacterName,
 	FontName,
-	ImageName,
 	MusicName,
 	SoundName,
 	SpriteSheetsName,
@@ -60,24 +58,10 @@ export const imageDefinitions = [
 	},
 
 	{
-		name: SpriteSheetsName.CommonObjects,
-		path: "./assets/images/objects/common_objects.png",
-		width: 712,
-		height: 1014,
-	},
-
-	{
 		name: SpriteSheetsName.TitleScreen,
 		path: "./assets/images/Title/title-screen-sprites_bg_removed.png",
 		width: 1072,
 		height: 3413,
-	},
-
-	{
-		name: ImageName.TitleScreenBackground,
-		path: "./assets/images/Title/title_screen_background.jpg",
-		width: CANVAS_WIDTH,
-		height: CANVAS_HEIGHT,
 	},
 
 	//----------- TILES ------------------
@@ -218,7 +202,8 @@ export const soundDefinitions = [
 	{
 		name: SoundName.Ring,
 		path: "./assets/sounds/SFX/ring.wav",
-		volume: 0.2,
+		size: 2,
+		volume: 0.5,
 	},
 
 	{
@@ -276,6 +261,7 @@ export const soundDefinitions = [
 		path: "./assets/sounds/Music/TitleScreen.mp3",
 		size: 1,
 		volume: 0.5,
+		loop: true,
 	},
 
 	{
@@ -289,14 +275,6 @@ export const soundDefinitions = [
 	{
 		name: MusicName.GreenHillZone,
 		path: "./assets/sounds/Music/GreenHillZone.mp3",
-		size: 1,
-		volume: 0.5,
-		loop: true,
-	},
-
-	{
-		name: MusicName.Invincibile,
-		path: "./assets/sounds/Music/Invincible.mp3",
 		size: 1,
 		volume: 0.5,
 		loop: true,
@@ -330,5 +308,6 @@ export const soundDefinitions = [
 		path: "./assets/sounds/Music/GameOver.mp3",
 		size: 1,
 		volume: 0.5,
+		loop: true,
 	},
 ];

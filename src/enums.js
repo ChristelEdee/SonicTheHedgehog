@@ -4,7 +4,11 @@ export const StateName = {
 	TitleScreen: "title-screen",
 	Instructions: "instructions",
 	Play: "play",
+	Pause: "pause",
 	GameOver: "game-over",
+	LevelResults: "level-results",
+	Boss: "boss",
+	Victory: "victory",
 };
 
 export const FontName = {
@@ -13,8 +17,13 @@ export const FontName = {
 
 export const SpriteSheetsName = {
 	Objects2: "objects2",
+	CommonObjects: "common-objects",
 	Badniks: "badniks",
 	TitleScreen: "title-screen",
+};
+
+export const ImageName = {
+	TitleScreenBackground: "title-screen-background",
 };
 
 export const TileName = {
@@ -53,6 +62,7 @@ export const MusicName = {
 	TitleScreen: "title-screen",
 	InstructionsScreen: "instructions-screen",
 	GreenHillZone: "green-hill-zone",
+	Invincibile: "invincible",
 	Robotnik: "robotnik",
 	ZoneClear: "zone-clear",
 	Victory: "victory",
@@ -62,4 +72,23 @@ export const MusicName = {
 export const CharacterName = {
 	Sonic: "Sonic",
 	Eggman: "Eggman",
+};
+
+export const PlayerStateName = {
+	Idling: "idling",
+	Walking: "walking",
+	Running: "running",
+	Jumping: "jumping",
+	Hit: "hit",
+	Death: "death",
+	LookingUp: "looking-up",
+	Ducking: "ducking",
+};
+
+export const EggmanStateName = {
+	Entering: "entering",
+	Deploying: "deploying",
+	Battling: "battling",
+	Defeated: "defeated",
+	Leaving: "leaving",
 };

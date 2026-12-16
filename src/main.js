@@ -1,9 +1,9 @@
 /**
- * Game Name
+ * Game Name: Green Hills
  *
- * Authors
+ * Author: Christel Edee
  *
- * Brief description
+ * Brief description: It's Sonic The Hedgehog, but shorter. Walmart version.
  *
  * Asset sources
  */
